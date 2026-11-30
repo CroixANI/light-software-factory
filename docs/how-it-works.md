@@ -97,7 +97,7 @@ flowchart LR
   Gh["gh login and git credentials"]
   GH[("GitHub")]
   Step["Worker Step<br/>same user, Seatbelt sandbox"]
-  Cred["One provider credential<br/>read-only copy"]
+  Cred["One provider credential<br/>read-only"]
   LLM[("Provider service")]
   Owner --> UI
   UI -- "uses" --> Tok
@@ -125,7 +125,7 @@ flowchart LR
 
 **Why GitHub comments are not answers.** The factory posts its comments with the owner's GitHub login. So "written by the owner's login" does not prove "written by the owner". v1 therefore reads nothing back from GitHub as an answer: the mirror is a notification only (D-70). The cost: you answer on the Mac.
 
-**Provider credentials.** `machine.yaml` stores only the *location* of each credential, never the secret (D-15). Each Step gets a read-only copy of one credential for its own provider. How each CLI works without the macOS Keychain is a spike question (Q1). So is credential refresh (Q2).
+**Provider credentials.** `machine.yaml` stores only the *location* of each credential, never the secret (D-15). The owner signs in to each provider outside any sandbox, into a factory directory (D-75). Each Step gets one credential for its own provider, read-only: by default a copy, or by file descriptor where the CLI allows it (D-75, accepted provisionally). A refresh that writes happens outside any Step (Q2).
 
 ### Repository settings that must be in place (D-50)
 
