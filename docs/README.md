@@ -2,7 +2,7 @@
 
 ← Back to the [repository README](../README.md).
 
-**Status:** requirements confirmed (D-01…D-74); accepted since: D-75, D-76, D-78, D-79, D-81…D-85; still proposed: D-77, D-80. Architecture v1 revision 4.1 — reviewed in 3 rounds, simplified after an independent Gemini review, consistency-checked; ready for the implementation spike. New readers start with [how-it-works.md](how-it-works.md).
+**Status:** requirements confirmed (D-01…D-74); accepted since: D-75, D-76, D-78, D-79, D-81…D-85; still proposed: D-77, D-80. Architecture v1 revision 4.2 (D-82 and D-84 applied) — reviewed in 3 rounds, simplified after an independent Gemini review, consistency-checked; ready for the implementation spike. New readers start with [how-it-works.md](how-it-works.md).
 **Purpose of this folder:** agree on *what* we build before deciding *how*. Architecture, ADRs and specs come after the requirements reach `agreed`.
 
 ## What it is
