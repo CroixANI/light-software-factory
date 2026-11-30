@@ -55,7 +55,7 @@ If the sandbox cannot hold for a CLI, that provider is `unsupported` (D-63). The
 - The test author runs arbitrary local code in its own sandbox, exactly as the builder does (D-71). Its writes are still limited to test globs, and the red check is independent.
 - The design depends on the Mach allowlist found in the spike (architecture Q1).
 - Builder and test-author shells can reach provider hosts through their gateway. This is recorded and flagged, not blocked (D-60, D-66).
-- Residual risks: `sandbox-exec` deprecation (its man page marks it deprecated; that the kernel mechanism itself is not deprecated rests on third-party sources not verified by this repository; mitigated by the per-run self-test and the `sandbox_init` fallback, D-84); double-forked processes (they have no network once the port closes). Each ends in `unsupported`, never in running unsandboxed.
+- Residual risks: `sandbox-exec` deprecation (its man page marks it deprecated; that the kernel mechanism itself is not deprecated rests on third-party sources not verified by this repository; mitigated by the per-run self-test, with a prepared but not yet verified `sandbox_init` fallback, D-84); double-forked processes (they have no network once the port closes). Each ends in `unsupported`, never in running unsandboxed.
 
 ## Alternatives considered
 - **Dedicated OS user:** stronger Keychain separation, but needs sudo helpers; excluded by D-63.

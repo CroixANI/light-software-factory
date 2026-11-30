@@ -312,7 +312,7 @@ stateDiagram-v2
 
 ## 7. Group and run lifecycle
 
-**Run** (`planned → running → draining → stopped | done | killed`). Every run starts with the Seatbelt self-test (§5, D-84); if it fails, every provider is `unsupported` and the run does not start. D-84 does not fix the command at which it runs (`plan` or `run confirm`).
+**Run** (`planned → running → draining → stopped | done | killed`). Each run is preceded by the Seatbelt self-test (§5, D-84); if it fails, every provider is `unsupported` and the run does not start. D-84 does not fix the command at which it runs (`plan` or `run confirm`).
 1. **Plan (token-free, D-28):** `factory plan --group <issue> | --milestone <m> [--dry-run]`. The orchestrator:
    - re-checks the D-50 repository settings (exit 3 if they fail);
    - fetches the mirror and reads config **from the base commit** (D-27) into a snapshot;
@@ -333,7 +333,7 @@ stateDiagram-v2
 - `new` → `active` when a run dispatches its first item.
 - `active`: items flow (§6). `main_gate` measurements update the group's **best ratchet values on main** (B4).
 - `closing` (all items `done`):
-  - (a) Open the **closing PR**, written by the orchestrator on the closing branch `factory/close-*`. The spec adapter archives the OpenSpec change by running the **pinned** `openspec archive -y <change>` once per Group, in a clean checkout of `main` with every item PR of the Group merged (the CLI merges the delta sections into `openspec/specs/` and moves the change folder to `openspec/changes/archive/<date>-<change>/`; the factory does not re-implement the merge, see D-82). Only the orchestrator runs it, never a worker (`openspec/**` is protected, §5 rule 1). It runs with `-y`, `NO_COLOR=1` and stdin from `/dev/null`, because without `-y` the CLI asks interactively (read from the source, not exercised) and is expected to hang or fail in a headless run; `tasks.md` checkboxes stay unticked, which with `-y` is only a warning. After the archive the adapter runs `openspec validate --specs --strict`; if that fails, the closing PR is not opened. What happens to the Group after a refused archive or a failed validation is not decided (see §8). The closing PR also writes into `.factory/ratchet.yaml` the **effective baseline** for each metric: the stricter of the file's value and the group's best value on main (D-21, D-23).
+  - (a) Open the **closing PR**, written by the orchestrator on the closing branch `factory/close-*`. The spec adapter archives the OpenSpec change by running the **pinned** `openspec archive -y <change>` once per Group, in a clean checkout of `main` with every item PR of the Group merged (the CLI merges the delta sections into `openspec/specs/` and moves the change folder to `openspec/changes/archive/<date>-<change>/`; the factory does not re-implement the merge, see D-82). Only the orchestrator runs it, never a worker (`openspec/**` is protected, §5 rule 1). It runs with `-y`, `NO_COLOR=1` and stdin from `/dev/null`, because without `-y` the CLI asks interactively (read from the source, not exercised) and is expected to hang or fail in a headless run; `tasks.md` checkboxes stay unticked, which with `-y` is only a warning. After the archive the adapter runs `openspec validate --specs --strict`; if that fails, the closing PR is not opened. What happens to the Group after a refused archive or a failed validation is not decided by D-82. The closing PR also writes into `.factory/ratchet.yaml` the **effective baseline** for each metric: the stricter of the file's value and the group's best value on main (D-21, D-23).
   - (b) Open the **retrospective PR** (D-37, P9). The planner role, with retrospective instructions, proposes edits to role instructions, the constitution and review notes. Its manifest is the group's journal, review ledger, finding outcomes and escalations. The orchestrator writes the proposed files, because they are protected paths. The PR is high risk and needs a human.
 - `done` when the closing PR is merged, the gate on main is green and the retrospective PR is open (D-37 without its holdout part, D-67).
 - `parked`: main is red → escalation; dispatch for the group pauses; other groups continue.
@@ -659,7 +659,7 @@ Rules:
 - Actuals come from `steps` (measured or estimated per field). `measurement estimate_ratio` per item and group.
 - Cost screen: estimate vs actual by item, group, role and provider. Subscription use is shown as tokens and steps, and `$` only as "API-equivalent" where a CLI reports it.
 
-**Quality signals in v1** (no eval harness, D-69): tokens per verified outcome, review rounds, escalations, finding outcomes and flaky tests, all from the journal. The retrospective PR uses them. The suppression patterns are covered by unit tests in `Factory.Core.Tests`, and the archive by the pinned OpenSpec CLI by conformance tests there (the S7 cases, D-82).
+**Quality signals in v1** (no eval harness, D-69): tokens per verified outcome, review rounds, escalations, finding outcomes and flaky tests, all from the journal. The retrospective PR uses them. The suppression patterns are covered by unit tests in `Factory.Core.Tests`, and the archive, which the pinned OpenSpec CLI performs, by conformance tests there (the S7 cases, D-82).
 
 ---
 
