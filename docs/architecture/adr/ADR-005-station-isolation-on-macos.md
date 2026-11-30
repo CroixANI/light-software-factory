@@ -1,7 +1,7 @@
 # ADR-005 — Station isolation: same user under a true deny-by-default Seatbelt profile, per-step folder and gateway port, orchestrator-side diff
 
-- **Status:** Proposed (2026-11-20; rewritten in revision 2 per D-56; revised in revision 3 for B1–B3, B8, B9; revision 3a per D-63; revision 4 per D-65, D-66, D-67, D-71, C2, C4; 4.1 for K2, K3)
-- **Relates to:** D-17, D-26, D-27, D-38, D-53, D-56, D-60, D-62, D-63, D-65, D-66, D-71, value 4 (and its collision with value 3)
+- **Status:** Proposed (2026-11-20; rewritten in revision 2 per D-56; revised in revision 3 for B1–B3, B8, B9; revision 3a per D-63; revision 4 per D-65, D-66, D-67, D-71, C2, C4; 4.1 for K2, K3; 4.2 per D-84)
+- **Relates to:** D-17, D-26, D-27, D-38, D-53, D-56, D-60, D-62, D-63, D-65, D-66, D-71, D-84, value 4 (and its collision with value 3)
 
 ## Context
 D-26 requires a disposable copy per worker, an empty environment + allowlist, no Git push/GitHub credentials in workers, and an orchestrator-side diff check. On the owner's Mac, a process running as the owner can by default:
@@ -24,7 +24,7 @@ D-56 and D-63 make "same user + deny-by-default Seatbelt" the only mode. Value 3
    - file writes: own `repo/` (builder preset), `io/out`, `home`, `tmp`;
    - `mach-lookup` only for the services each CLI, `dotnet` and `node` need (from the spike). Launchd job submission, LaunchServices, Apple Events, Keychain and pasteboard are excluded;
    - `signal`/`process-info` only within the Step's own process group;
-   - `process-exec`: `reviewer-readonly` → CLI binaries + read-only helpers, no shell; `builder` (builder and test author, D-71) → shell and offline toolchain;
+   - `process-exec`: `reviewer-readonly` → CLI binaries + read-only helpers, no shell; `builder` (builder and test author, D-71) → shell, offline toolchain and the fixed set `cat ls head tail grep sort git` (D-84; the exact `git` rule is not fixed yet);
    - network: worker Steps only to their own gateway port; check Steps only to their own service ports; the restore Step to its own gateway port.
 4. **Worker gateway, one localhost port per Step**, closed at the Step's end:
    - CONNECT allowlist: provider API hosts ∪ role web allowlist for worker Steps; registries only for restore; no gateway for other checks.
@@ -48,12 +48,14 @@ D-56 and D-63 make "same user + deny-by-default Seatbelt" the only mode. Value 3
 
 If the sandbox cannot hold for a CLI, that provider is `unsupported` (D-63). There is no other isolation mode in v1.
 
+**Seatbelt stays in v1 (D-84):** a short self-test runs at the start of every run (an allowed exec, a denied read, a write and a connect, each with its expected verdict); if it fails, every provider is `unsupported` and the run does not start. The full hostile-worker probe set runs in `doctor` whenever the macOS build changes. The prepared fallback is the factory's own launcher on `sandbox_init` (to be checked in the follow-up change `spike-followups-sandbox-auth`).
+
 ## Consequences
 - The value-4 test holds without trusting the CLI or the prompt: a misbehaving worker of any provider cannot push, merge, change the rules or touch protected paths. It also cannot read other Steps or the owner's credentials, start unsandboxed code, plant instructions for reviewers, or poison other items' packages.
 - The test author runs arbitrary local code in its own sandbox, exactly as the builder does (D-71). Its writes are still limited to test globs, and the red check is independent.
 - The design depends on the Mach allowlist found in the spike (architecture Q1).
 - Builder and test-author shells can reach provider hosts through their gateway. This is recorded and flagged, not blocked (D-60, D-66).
-- Residual risks: `sandbox-exec` deprecation; double-forked processes (they have no network once the port closes). Each ends in `unsupported`, never in running unsandboxed.
+- Residual risks: `sandbox-exec` deprecation (its man page marks it deprecated; that the kernel mechanism itself is not deprecated rests on third-party sources not verified by this repository; mitigated by the per-run self-test and the `sandbox_init` fallback, D-84); double-forked processes (they have no network once the port closes). Each ends in `unsupported`, never in running unsandboxed.
 
 ## Alternatives considered
 - **Dedicated OS user:** stronger Keychain separation, but needs sudo helpers; excluded by D-63.
