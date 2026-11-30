@@ -751,7 +751,7 @@ Rules:
 | D-70 answers only via UI/CLI; GitHub mirror notification-only | §11, §8, ADR-007 | |
 | D-71 test author uses builder toolchain; late E2E finding → escalation | §5 presets, §6, §8 | |
 | D-72 repo config editable in the UI via PR; machine config direct | §14, §13 `config propose`, ADR-006 | |
-| D-82 spec adapter shells out to a pinned `openspec archive`; S7 fixtures as conformance tests | §3 spec adapter and `Factory.Core.Tests`, §7 closing PR, §8 plan-time spec validation, §13 `doctor`, §19 Q8, change log A20 | Amends D-21 (archive mechanism) and D-69 (fixtures are conformance tests of an external tool) |
+| D-82 spec adapter shells out to a pinned `openspec archive`; S7 fixtures as conformance tests | §3 spec adapter and `Factory.Core.Tests`, §7 closing PR, §8 plan-time spec validation, §13 `doctor`, §16, §19 Q8, change log A20 | Amends D-21 (archive mechanism) and D-69 (fixtures are conformance tests of an external tool) |
 | D-84 Seatbelt stays with a per-run self-test; builder exec list; Q6, Q7, Q9, R10 confirmed; one subscription per provider | §5 (`sandbox-exec` status, builder preset), §7 Run, §13 `doctor`, §19 Q3, ADR-005 | Confirms D-24; D-63 unchanged; the `git` rule waits for follow-up tasks 1.6/1.7 |
 
 ---
