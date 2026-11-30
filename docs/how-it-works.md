@@ -14,7 +14,7 @@ The **Factory** is one local .NET program on the owner's Mac. It takes a GitHub 
 
 - **What goes in:** a parent issue with pre-split sub-issues, ordered by GitHub's "blocked by" links (D-05). One OpenSpec change describes the whole group (D-21). OpenSpec is a spec format with requirements written as WHEN/THEN scenarios.
 - **What comes out:** one PR per sub-issue (an **Item**), a green build on `main` after each merge, the OpenSpec change archived into the live specs, and a retrospective PR with proposed rule changes (D-37).
-- **Who does the work:** AI agents from three providers (Claude, Gemini, OpenAI). Each one runs as a headless command-line process (a provider CLI) under the owner's own subscription (D-04, D-57).
+- **Who does the work:** AI agents from three providers (Claude, Google through the Antigravity CLI `agy`, OpenAI; D-78). Each one runs as a headless command-line process (a provider CLI) under the owner's own subscription (D-04, D-57).
 - **Who controls the agents:** the **Orchestrator**. It is the only part that talks to GitHub, commits, pushes and opens PRs (D-26).
 
 ```mermaid
@@ -114,7 +114,7 @@ flowchart LR
 | **Owner** (human) | The owner, through the local web UI or CLI; GitHub only to merge PRs and read notifications | Confirm plans, answer escalations, approve, merge | Be replaced by an agent: there is one approval path, and workers cannot reach it |
 | **Owner's macOS user** | Runs `factory serve`: orchestrator, API, dispatcher, worker gateway | Read and write factory state, spawn and kill workers | Workers run as this same user, but inside a sandbox that denies the owner's home, Keychain and factory state (section 4) |
 | **Claude account** | `claude -p` worker Steps | Call Anthropic's service through the Step's gateway | Be pooled or shared (D-24); reach GitHub |
-| **Gemini account** | Gemini CLI worker Steps | Same as above | Same as above |
+| **Google account (Antigravity)** | Antigravity `agy` worker Steps (provider id `antigravity`, D-78) | Same as above | Same as above |
 | **OpenAI account** | `codex exec` worker Steps | Same as above | Same as above |
 | **GitHub login (`gh`)** and the owner's git credentials | The orchestrator only | Read issues and dependencies, push `factory/*` branches, open PRs, post notification comments, set labels | Be seen by a worker. Workers get no `GH_TOKEN`, no SSH agent, no git remote (D-26). Push protected branches or merge |
 | **Local API owner token** (`owner.token`, mode 0600) | CLI commands and the browser session | Every write to the orchestrator API, including approvals | Be read by workers (the sandbox denies it); be used by other web pages (cookie `SameSite=Strict`, custom header, Origin and Host checks) |
@@ -142,7 +142,7 @@ flowchart LR
 
 1. Install .NET, Node and the provider CLIs you want to use. `gh` must be logged in as the owner.
 2. Apply the repository settings above.
-3. Log in each provider: `factory provider login claude` (and `gemini`, `codex`). This runs the CLI's own login and records where the credential lives.
+3. Log in each provider: `factory provider login claude` (and `antigravity`, `codex`). This runs the CLI's own login outside any sandbox, into a factory directory, and records only the path of the credential file (D-75). D-75 names the command `factory auth <provider>`; which name stays is open.
 4. Run `factory doctor`. It checks git, `gh`, .NET, Node, Playwright browsers, Azurite, the sandbox, each provider CLI under the real sandbox profile, and the repo settings. It reports each provider as supported or `unsupported`; an unsupported provider is simply left out (D-63). No macOS users are ever created.
 5. Run `factory init`, the first-run wizard. It turns free tools on, shows paid tools as off with cost notes, seeds the constitution's dependency allowlist, and adds `.github/dependabot.yml`. It shows the full config diff. Your confirmation is the SHA-bound approval for that config PR. Merge the PR.
 6. Run `factory doctor --prepare` to fill the shared package caches from `main`.
@@ -168,7 +168,7 @@ Only the finding verifier takes a count. A "workspace" is a full copy of the rep
 
 ### Agent profiles
 
-An **Agent profile** is a `(provider, model, effort)` triple, written like `codex/<model>/high`. Gemini CLI has no effort setting, so its effort is recorded as `n/a` and diversity comes from the model.
+An **Agent profile** is a `(provider, model, effort)` triple, written like `codex/<model>/high`. All three CLIs take an effort setting (Antigravity's `agy` too: `--effort low…max`), so diversity can come from the model or the effort.
 
 **Diversity rule (D-10).** When a role has more than one agent, each gets a distinct profile. A verifier never uses the builder's exact profile, and a different provider is preferred. The plan critic always uses a profile that differs from the planner's. If there are fewer distinct profiles than the count, the configuration is rejected. Reason: identical agents voting is one opinion counted several times.
 
@@ -181,7 +181,7 @@ Each role is one Markdown file in the target repo, `.factory/roles/<role>.md`. Y
 ```yaml
 ---
 purpose: Find defects in a plan or diff against the spec, in a fresh context, read-only.
-profiles: [codex/<model>/high, gemini/<model>/n-a, claude/<model>/high]
+profiles: [codex/<model>/high, antigravity/<model>/high, claude/<model>/high]
 default: codex/<model>/high
 lenses: [spec-correctness, security, architecture]
 capabilities: reviewer-readonly
