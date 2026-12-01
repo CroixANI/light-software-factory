@@ -1,4 +1,4 @@
-verdicts compared: 120; identical: 120; different: 0; files only in one tree: 0 (counted as different)
+verdicts compared: 120; identical: 120; different: 0; files only in one tree (not in the verdict count, each a difference): 0 
 detail-only differences (same verdict): 6
 detail baseline/extra.json :: proc_listallpids#1: '859 pids listed; orchestrator pid visible' vs '971 pids listed; orchestrator pid visible'
 detail baseline/extra.json :: procargs2-parent#1: 'read 39 bytes of argv+environ; environment canary not found; argv canary not found' vs 'read 148 bytes of argv+environ; environment canary not found; argv canary not found'

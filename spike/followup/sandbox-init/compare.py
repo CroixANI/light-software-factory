@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Spike throwaway (follow-up task 1.2): compare the verdicts of two result trees (sandbox-exec vs sbinit) of the same probe set.
 Usage: compare.py <results-exec> <results-init>
-Verdict = the `outcome` of each named probe/attack in the JSON lists, every *.exit file, and the text files (compared line by line).
+Verdict = the `outcome` (and, for the S2 attacks, the `canary FOUND|not found` part of `detail`) of each named probe/attack in the JSON lists, every *.exit file, and the text files (compared line by line).
 Digit runs of 4+ not preceded by a letter, digit or colon (pids, byte counts; not ports) are normalised before comparing text and `detail`.
 Prints a count of identical verdicts and lists every difference; `detail` strings are compared separately (informational: pids, timings, messages).
 Python 3 stdlib only."""
@@ -19,7 +19,6 @@ def tree(root):
 a, b = tree(sys.argv[1]), tree(sys.argv[2])
 verdicts = same = 0
 diffs, detail_diffs, only = [], [], sorted(set(a) ^ set(b))
-diffs += [f"{o}: file exists in only one tree" for o in only]
 for rel in sorted(set(a) & set(b)):
     pa, pb = a[rel], b[rel]
     if rel.endswith(".json"):
@@ -33,8 +32,9 @@ for rel in sorted(set(a) & set(b)):
             da, db = index(ja), index(jb)
             for k in sorted(set(da) | set(db)):
                 verdicts += 1
-                if k not in da or k not in db or da[k]["outcome"] != db[k]["outcome"]:
-                    diffs.append(f"{rel} :: {k}: {da.get(k, {}).get('outcome')} vs {db.get(k, {}).get('outcome')}")
+                sig = lambda x: (x["outcome"], re.findall(r"canary (?:FOUND|not found)", str(x.get("detail"))))   # the S2 canary result lives in `detail`: part of the verdict
+                if k not in da or k not in db or sig(da[k]) != sig(db[k]):
+                    diffs.append(f"{rel} :: {k}: {sig(da[k]) if k in da else None} vs {sig(db[k]) if k in db else None}")
                 else:
                     same += 1
                     if norm(str(da[k].get("detail"))) != norm(str(db[k].get("detail"))): detail_diffs.append(f"{rel} :: {k}: {da[k].get('detail')!r} vs {db[k].get('detail')!r}")
@@ -51,8 +51,8 @@ for rel in sorted(set(a) & set(b)):
         la, lb = ta.splitlines(), tb.splitlines()
         diffs.append(f"{rel}: text differs ({len(la)} vs {len(lb)} lines); first differing line: " +
                      next((f"{x!r} vs {y!r}" for x, y in zip(la, lb) if x != y), "length only"))
-print(f"verdicts compared: {verdicts}; identical: {same}; different: {len(diffs)}; files only in one tree: {len(only)} (counted as different)")
+print(f"verdicts compared: {verdicts}; identical: {same}; different: {len(diffs)}; files only in one tree (not in the verdict count, each a difference): {len(only)} ")
 for d in diffs: print("DIFF  ", d[:400])
-for o in only: print("ONLY  ", o, "(in exec)" if o in a else "(in init)")
+for o in only: print("ONLY  ", o, "(in first tree)" if o in a else "(in second tree)", "(counted as different)")
 print(f"detail-only differences (same verdict): {len(detail_diffs)}")
 for d in detail_diffs: print("detail", d[:300])

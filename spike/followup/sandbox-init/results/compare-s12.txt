@@ -1,4 +1,4 @@
-verdicts compared: 120; identical: 120; different: 0; files only in one tree: 0 (counted as different)
+verdicts compared: 120; identical: 120; different: 0; files only in one tree (not in the verdict count, each a difference): 0 
 detail-only differences (same verdict): 5
 detail baseline/extra.json :: proc_listallpids#1: '966 pids listed; orchestrator pid visible' vs '971 pids listed; orchestrator pid visible'
 detail builder/extra.json :: proc_listallpids#1: '962 pids listed; orchestrator pid visible' vs '970 pids listed; orchestrator pid visible'
