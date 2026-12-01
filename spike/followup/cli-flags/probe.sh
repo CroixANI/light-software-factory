@@ -48,11 +48,12 @@ run agy    "agy --version"    -- --version
 
 say "##### 1. codex (listed: --help / features list / generated schema / strings; observed: config validation and effective feature state)"
 N=44 run codex "codex --help (command list)" -- --help
-grep_run codex "codex app-server --help: subcommands and options" '^  ([a-z-]+ {2,}|-c, |[ ]*--)' -- app-server --help
+GA=2 grep_run codex "codex app-server --help: subcommands and options (with descriptions)" '^  ([a-z-]+ {2,}|-c, |[ ]*--(listen|startup-sign-out|print-startup-config|ws-auth|analytics-default-enabled))' -- app-server --help
 grep_run codex "codex app-server generate-json-schema --help: options" '^[[:space:]]+(-o, )?--(out|experimental|enable|disable|strict-config)|^Usage' -- app-server generate-json-schema --help
 run codex "codex app-server generate-json-schema --out <step>/tmp/schema (a generator exists; writes only into the Step)" -- app-server generate-json-schema --out "$step/tmp/schema"
 say "== generated schema bundle summary (schema-extract.py)"; python3 -I "$here/schema-extract.py" "$step/tmp/schema" 2>&1 | san >> "$out"; say
 grep_run codex "codex features list: hygiene features, defaults" '^(hooks|plugins|plugin_|apps|memories|shell_snapshot|shell_tool|multi_agent|secret_auth_storage|credential_masking|remote_control|browser_use|in_app_)' --mach "$LIBINFO" -- features list
+run codex "codex --strict-config features list (refused for this subcommand)" --mach "$LIBINFO" -- --strict-config features list
 say "== codex features list: effective state with overrides (observed; no --strict-config: it is refused for 'features')"
 N=1 run codex "(control) features list -c bogus_key_zz=1: an unknown key is silently ignored here (first line only)" --mach "$LIBINFO" -- features list -c bogus_key_zz=1
 grep_run codex "features list -c features.{hooks,plugins,apps,memories,shell_snapshot,shell_snapshot_v2}=false" '^(hooks|plugins|apps|memories|shell_snapshot|shell_snapshot_v2) ' --mach "$LIBINFO" -- features list -c features.hooks=false -c features.plugins=false -c features.apps=false -c features.memories=false -c features.shell_snapshot=false -c features.shell_snapshot_v2=false
@@ -74,9 +75,14 @@ sx "$root/codex.strings" 'cli_auth_credentials_store = "file"' 100 120 1
 sx "$root/codex.strings" 'chatgptAuthTokens' 80 120 1
 sx "$root/codex.strings" 'CODEX_ACCESS_TOKEN' 40 120 1
 sx "$root/codex.strings" 'shell_snapshot_credentials' 60 60 1
+sx "$root/codex.strings" 'failed to lock ephemeral auth storage' 20 20 1
+sx "$root/codex.strings" 'CODEX_API_KEY' 60 60 1
+sx "$root/codex.strings" 'Shell snapshot successfully created' 20 60 1
+sx "$root/codex.strings" '\[history\]\npersistence' 20 40 1
 say
 
 say "##### 2. claude (listed: --help / binary strings; observed: --safe-mode effect on 'claude mcp list')"
+GA=1 grep_run claude "claude --help: print-mode note on invalid settings" 'fail validation' -- --help
 grep_run claude "claude --help: --safe-mode, --bare, --restricted, --setting-sources, --settings, --strict-mcp-config" '^[[:space:]]+--(safe-mode|bare|restricted|setting-sources|settings|strict-mcp-config|disable-slash-commands|no-session-persistence)' -- --help
 say "== claude --safe-mode help text"; timeout 60 "$here/run-probe.sh" claude "$step" -- --help </dev/null 2>&1 | python3 -I -c "
 import sys; t=sys.stdin.read(); i=t.find('--safe-mode'); print(t[i:i+900])" | san >> "$out"; say
@@ -110,6 +116,8 @@ for v in "" CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 CLAUDE_CODE_DISABLE_BACKGROUND_TAS
 done; say
 say "== claude binary strings (listed only)"
 strings -a -n 6 "$(readlink -f "$(command -v claude)")" > "$root/claude.strings"
+sx "$root/claude.strings" 'CLAUDE_CODE_SAFE_MODE' 10 10 1
+sx "$root/claude.strings" 'disabled_by_env_var' 120 60 1
 for p in 'CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\(\)=>|function [A-Za-z0-9_]+\(\)\{return s\.CLAUDE_CODE_DISABLE_BACKGROUND_TASKS' 'let [a-z]+=process\.env\.CLAUDE_CODE_DISABLE_AUTO_MEMORY' 'sandbox\.failIfUnavailable is set, but' 'Refusing to start without a working sandbox' 'Set sandbox\.failIfUnavailable=false' 'Sets CLAUDE_CODE_SAFE_MODE=1' ; do sx "$root/claude.strings" "$p" 160 260 1; done
 say
 
@@ -120,6 +128,7 @@ say "== agy binary strings (listed only): environment variable names"
 strings -a -n 6 "$(readlink -f "$(command -v agy)")" > "$root/agy.strings"
 for p in GEMINI_API_KEY GOOGLE_API_KEY GOOGLE_GEMINI_BASE_URL AGY_ADC_AUTH AGY_ACCOUNT ANTIGRAVITY_CSRF_TOKEN; do echo "  $p occurrences: $(grep -a -c -- "$p" "$root/agy.strings")" | san >> "$out"; done
 sx "$root/agy.strings" 'Or unset AGY_ADC_AUTH env var' 160 100 1
+sx "$root/agy.strings" 'Added support for `GEMINI_API_KEY`' 10 330 1
 sx "$root/agy.strings" 'AGY_ACCOUNT=%q matches no signed-in account' 20 120 1
 say
 say "# end"

@@ -34,11 +34,12 @@ print("CliAuthCredentialsStoreMode:", find(s, "CliAuthCredentialsStoreMode")["en
 for variant in find(s, "LoginAccountParams")["oneOf"]:
     t = variant["properties"]["type"]["enum"][0]
     fields = sorted(k for k in variant["properties"] if k != "type")
-    mark = " | " + variant["description"][:90] if "description" in variant else ""
-    print("LoginAccountParams variant:", t, "fields:", fields, mark)
+    mark = " | " + variant["description"] if "description" in variant else ""
+    print("LoginAccountParams variant:", t, "fields:", fields, "required:", sorted(variant.get("required", [])), mark)
 for n in ("ChatgptAuthTokensRefreshParams", "ChatgptAuthTokensRefreshResponse", "ChatgptAuthTokensRefreshReason"):
     r = find(s, n)
-    print(n + ":", sorted(r.get("properties", {})) or [x.get("enum") for x in r.get("oneOf", [])], "required:", r.get("required"))
+    if "description" in r: print(n, "description:", r["description"][:200])
+    print(n + ":", sorted(r.get("properties", {})) or [(x.get("enum"), x.get("description")) for x in r.get("oneOf", [])], "required:", r.get("required"))
 print("ServerRequest methods mentioning auth:", end=" ")
 sr = json.load(open(os.path.join(d, "ServerRequest.json")))
 sm = []

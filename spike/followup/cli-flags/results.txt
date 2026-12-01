@@ -70,32 +70,38 @@ Arguments:
 [... 94 more lines]
 [exit 0]
 
-== codex app-server --help: subcommands and options
-$ codex app-server --help   (lines matching: ^  ([a-z-]+ {2,}|-c, |[ ]*--))
+== codex app-server --help: subcommands and options (with descriptions)
+$ codex app-server --help   (lines matching: ^  ([a-z-]+ {2,}|-c, |[ ]*--(listen|startup-sign-out|print-startup-config|ws-auth|analytics-default-enabled)))
   daemon                Manage the local app-server daemon
   proxy                 Proxy stdio bytes to the running app-server control socket
   generate-ts           [experimental] Generate TypeScript bindings for the app server protocol
   generate-json-schema  [experimental] Generate JSON Schema for the app server protocol
   help                  Print this message or the help of the given subcommand(s)
+
+Options:
   -c, --config <key=value>
+          Override a configuration value that would otherwise be loaded from `~/.codex/config.toml`.
+          Use a dotted path (`foo.bar.baz`) to override nested values. The `value` portion is parsed
+--
       --startup-sign-out
-      --enable <FEATURE>
+          Sign out using the managed auth path before loading fresh startup requirements
+
+--
       --print-startup-config
-      --disable <FEATURE>
-      --startup-client-info <STARTUP_CLIENT_INFO>
-      --cloud-skills-snapshot <PATH>
-      --code-mode-host <URL>
-      --strict-config
+          Validate configuration and print requirements as JSON without starting the app server
+
+--
       --listen <URL>
-      --stdio
+          Transport endpoint URL. Supported values: `stdio://` (default), `unix://`, `unix://PATH`,
+          `ws://IP:PORT`, `off`
+--
       --analytics-default-enabled
+          Controls whether analytics are enabled by default.
+          
+--
       --ws-auth <MODE>
-      --ws-token-file <PATH>
-      --ws-token-sha256 <HEX>
-      --ws-shared-secret-file <PATH>
-      --ws-issuer <ISSUER>
-      --ws-audience <AUDIENCE>
-      --ws-max-clock-skew-seconds <SECONDS>
+          Authentication mode for incoming WebSocket connections
+          
 [exit 0]
 
 == codex app-server generate-json-schema --help: options
@@ -129,15 +135,15 @@ methods under account/*:
    account/usage/read
    account/workspaceMessages/read
 CliAuthCredentialsStoreMode: ['file', 'keyring', 'auto', 'ephemeral']
-LoginAccountParams variant: apiKey fields: ['apiKey'] 
-LoginAccountParams variant: chatgpt fields: ['appBrand', 'codexStreamlinedLogin', 'useHostedLoginSuccessPage'] 
-LoginAccountParams variant: chatgptDeviceCode fields: [] 
-LoginAccountParams variant: chatgptAuthTokens fields: ['accessToken', 'chatgptAccountId', 'chatgptPlanType']  | [UNSTABLE] FOR OPENAI INTERNAL USE ONLY - DO NOT USE. The access token must contain the sa
-LoginAccountParams variant: amazonBedrock fields: ['apiKey', 'region']  | [UNSTABLE] Managed Amazon Bedrock login is experimental.
-LoginAccountParams variant: amazonBedrockAccessKeys fields: ['accessKeyId', 'region', 'secretAccessKey', 'sessionToken']  | [UNSTABLE] Managed Amazon Bedrock AWS access key login is experimental.
+LoginAccountParams variant: apiKey fields: ['apiKey'] required: ['apiKey', 'type'] 
+LoginAccountParams variant: chatgpt fields: ['appBrand', 'codexStreamlinedLogin', 'useHostedLoginSuccessPage'] required: ['type'] 
+LoginAccountParams variant: chatgptDeviceCode fields: [] required: ['type'] 
+LoginAccountParams variant: chatgptAuthTokens fields: ['accessToken', 'chatgptAccountId', 'chatgptPlanType'] required: ['accessToken', 'chatgptAccountId', 'type']  | [UNSTABLE] FOR OPENAI INTERNAL USE ONLY - DO NOT USE. The access token must contain the same scopes that Codex-managed ChatGPT auth tokens have.
+LoginAccountParams variant: amazonBedrock fields: ['apiKey', 'region'] required: ['apiKey', 'region', 'type']  | [UNSTABLE] Managed Amazon Bedrock login is experimental.
+LoginAccountParams variant: amazonBedrockAccessKeys fields: ['accessKeyId', 'region', 'secretAccessKey', 'sessionToken'] required: ['accessKeyId', 'region', 'secretAccessKey', 'type']  | [UNSTABLE] Managed Amazon Bedrock AWS access key login is experimental.
 ChatgptAuthTokensRefreshParams: ['previousAccountId', 'reason'] required: ['reason']
 ChatgptAuthTokensRefreshResponse: ['accessToken', 'chatgptAccountId', 'chatgptPlanType'] required: ['accessToken', 'chatgptAccountId']
-ChatgptAuthTokensRefreshReason: [['unauthorized']] required: None
+ChatgptAuthTokensRefreshReason: [(['unauthorized'], 'Codex attempted a backend request and received `401 Unauthorized`.')] required: None
 ServerRequest methods mentioning auth: ['account/chatgptAuthTokens/refresh']
 
 == codex features list: hygiene features, defaults
@@ -171,6 +177,11 @@ shell_snapshot                           stable             true
 shell_snapshot_v2                        under development  false
 shell_tool                               stable             true
 [exit 0]
+
+== codex --strict-config features list (refused for this subcommand)
+$ codex --strict-config features list
+Error: `--strict-config` is not supported for `codex features`
+[exit 1]
 
 == codex features list: effective state with overrides (observed; no --strict-config: it is refused for 'features')
 == (control) features list -c bogus_key_zz=1: an unknown key is silently ignored here (first line only)
@@ -361,8 +372,22 @@ occurrences: 9
   > 'is provided by the active model providerCODEX_ACCESS_TOKENhome directory expansion was requested (via `~` character) for the profile config file path, but no home directory could'
 occurrences: 4
   > 'ailed to read OAuth tokens from keyring: \nshell-command/src/shell_snapshot_credentials.rs\nexport \nhooks/src/events/model_request.rs\ncore/src/agent'
+occurrences: 1
+  > 're is no else branchfailed to lock ephemeral auth storagehttps://auth.openai.'
+occurrences: 5
+  > ' tokenChatGPT auth is missing refresh metadataOPENAI_API_KEYCODEX_API_KEYAPI key auth is missing an API keyBedrock access key auth is'
+occurrences: 1
+  > 'src/elicitation.rs\n%Shell snapshot successfully created: \n"Shell snapshot validation failed: \n#Failed to finalize s'
+occurrences: 6
+  > '_markers = [".git"]\n[history]\npersistence = "save-all"\nconfig.toml\n--profile `\n` can'
 
 ##### 2. claude (listed: --help / binary strings; observed: --safe-mode effect on 'claude mcp list')
+== claude --help: print-mode note on invalid settings
+$ claude --help   (lines matching: fail validation)
+                                        that fail validation are silently
+                                        ignored in this mode (no error dialog is
+[exit 0]
+
 == claude --help: --safe-mode, --bare, --restricted, --setting-sources, --settings, --strict-mcp-config
 $ claude --help   (lines matching: ^[[:space:]]+--(safe-mode|bare|restricted|setting-sources|settings|strict-mcp-config|disable-slash-commands|no-session-persistence))
   --bare                                Minimal mode: skip hooks (those defined
@@ -433,6 +458,10 @@ $ claude -p hi --output-format json --settings '{"sandbox":{"bogusKey":true}}'
   CLAUDE_CODE_DISABLE_BACKGROUND_TASKS vs none, differing lines after removing timestamps: 0
 
 == claude binary strings (listed only)
+occurrences: 15
+  > 'ART_NOTES\nCLAUDE_CODE_SAFE_MODE\nCLAUDE_CO'
+occurrences: 2
+  > 'd\npersonalMemoryDir\npersonalSkipIndex\nteam_write_steered\nautoDir\nteamDir\nskipIndex\nciteMemories\nteamMounts\nnoPrivateDir\ndisabled_by_env_var\ndisabled_by_setting\nread_block_fenced\nClaude Code is availa'
 occurrences: 1
   > 'ashTextStops=(n.sentBashTextStops??!0)&&e.includes(Coa)}function kVl(){return n.sentBashTextStops===!0}function ng(){return Wp().backgroundTasksDisabled||BMe()}function BMe(){return s.CLAUDE_CODE_DISABLE_BACKGROUND_TASKS||eo()}function Mqe(){let e=Wp();return e.backgroundShellsKeptElsewhere&&e.backgroundWaitAfterReplyMinutes===0||DS()}function NIt(){return DS()&&!d7()&&!OV()}function Jfe(){let e=Wp();return e.backgroundTasksDisabled&&!e.backgroundShellsKeptElsewhere||BMe()}function _Us(e){return Wp().mcpServerMovedForMessages===e&&'
 occurrences: 1
@@ -518,6 +547,8 @@ $ agy acp --help   (lines matching: --(login|gemini-dir|gemini_dir|app-data-dir|
   ANTIGRAVITY_CSRF_TOKEN occurrences: 13
 occurrences: 1
   > 'activeMigrationSpec: %wsummary store: prune after reconcile failed after %d deletions: %vwebsocket: internal error, unexpected bytes at end of flate stream  3. Or unset AGY_ADC_AUTH env var to use other sign in methods.\n[ViewHeights] upper=%d pending=%d hint=%d btw=%d input=%d total=%dFai'
+occurrences: 1
+  > ' 1.1.13\n- Added support for `GEMINI_API_KEY`, so the CLI can run against the Gemini API directly without signing in. Set `modelProvider: "gemini"` in `settings.json`, export `GEMINI_API_KEY`, and point `GOOGLE_GEMINI_BASE_URL` at a custom endpoint if you need one. The banner and `/help` show `Gemini API key` as the credential, and `/logout` explains that it comes from the'
 occurrences: 2
   > 'mpty mesh session idAGY_ACCOUNT=%q matches no signed-in account; available accounts: %sinvalid %s hook %q: command hook command must not contain NUL bytes/devtools_jetski_boq_api_prot'
 

@@ -7,4 +7,4 @@ Throwaway. Lists and observes which flags and variables exist in the installed `
 - `strings-ctx.py`, `schema-extract.py`: print context around a pattern in `strings` output; summarize the codex app-server schema bundle (run with `python3 -I`).
 - `results.txt`: the sanitized transcript of the last run (local paths replaced). The findings are in [../../../docs/spike/findings/followup-cli-flags.md](../../../docs/spike/findings/followup-cli-flags.md).
 
-Re-run: `spike/followup/cli-flags/probe.sh spike/work/cli-flags /tmp/cli-flags-results.txt` (about 20 s). Only help, version, feature-listing and config-validation commands, a schema generator and `strings` are run; no sign-in, no `doctor`, no print-mode call that could reach a model.
+Re-run: `spike/followup/cli-flags/probe.sh spike/work/cli-flags /tmp/cli-flags-results.txt` (about 20 s). Only help, version, feature-listing and config-validation commands, a schema generator and `strings` are run; no sign-in, no `doctor`, the print-mode calls (`claude -p`) have no credential and no reachable gateway, so they stop at `Not logged in` (see the findings, "Setup").
