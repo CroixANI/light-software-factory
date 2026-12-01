@@ -1,0 +1,1 @@
+getgroups(0,NULL) = 16

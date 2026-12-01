@@ -1,4 +1,4 @@
   Determining projects to restore...
 CSSM_ModuleLoad(): One or more parameters passed to a function were not valid.
-  Restored <step>/repo/multi/Lib/Lib.csproj (in 49 ms).
-  Restored <step>/repo/multi/Lib.Tests/Lib.Tests.csproj (in 119 ms).
+  Restored <step>/repo/multi/Lib/Lib.csproj (in 44 ms).
+  Restored <step>/repo/multi/Lib.Tests/Lib.Tests.csproj (in 95 ms).
