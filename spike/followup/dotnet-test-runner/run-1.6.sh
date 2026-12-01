@@ -46,6 +46,7 @@ req a-x3-dotnet-test-mtp-unix-socket-rule "NamedPipeServerStream"
 case_ a-x4-apphost-exec-denied nonzero - -- "$step/repo/single/Single.Tests/bin/Debug/net10.0/Single.Tests"
 req a-x4-apphost-exec-denied "Operation not permitted"
 TO=40 case_ a-x6-solution-restore-default-parallelism-hangs nonzero "$DR" -- dotnet restore multi/Multi.sln $NA   # rc 124 = killed by the 40 s limit
+grep -q "rc=124 .*a-x6-solution" "$out/summary.txt" && { echo "PASS rc==124  a-x6 was killed by the time limit (a hang, not a fast failure)" | tee -a "$out/summary.txt"; pass=$((pass+1)); } || { echo "FAIL rc!=124 a-x6 did not hang" | tee -a "$out/summary.txt"; fail=$((fail+1)); }
 # the Unix-socket facts behind the "not shown why" statement: a Python bind of a Unix socket in the Step tmp/, and the host-side group lookup
 cat >"$step/io/in/ub.py" <<'PY'
 import os, socket
@@ -57,7 +58,8 @@ case_ a-x7-unix-bind-python-narrow-rule 0 "$US" -- python3 "$step/io/in/ub.py"
 case_ a-x8-getgroups-python nonzero - -- python3 -c "import os; os.getgroups()"
 req a-x8-getgroups-python "Invalid argument"
 case_ a-x8-getgroups-size-via-ctypes 0 - -- python3 -c "import ctypes; n = ctypes.CDLL(None).getgroups(0, None); print('getgroups(0,NULL) =', n); raise SystemExit(0 if n > 0 else 1)"
-echo "INFO host: /var/select/developer_dir exists: $([ -e /var/select/developer_dir ] && echo yes || echo no); /usr/bin/git size: $(stat -f %z /usr/bin/git) bytes" | tee -a "$out/summary.txt"
+dd="$(xcode-select -p 2>/dev/null)"; case "$dd" in /Applications/Xcode*) dk="an Xcode";; /Library/Developer/CommandLineTools) dk="the Command Line Tools";; *) dk="other";; esac
+echo "INFO host: active developer dir is $dk, Command Line Tools present: $([ -x /Library/Developer/CommandLineTools/usr/bin/git ] && echo yes || echo no); /var/select/developer_dir exists: $([ -e /var/select/developer_dir ] && echo yes || echo no); /usr/bin/git size: $(stat -f %z /usr/bin/git) bytes" | tee -a "$out/summary.txt"
 # control: the profile really has no loopback rule (a TCP bind on 127.0.0.1 is refused), so the passes above are not an effect of a missing sandbox
 cat >"$step/io/in/bind.py" <<'PY'
 import socket
@@ -92,11 +94,13 @@ SB
 case_ c-4-git-shim-narrow-read-set nonzero "$XL,$step/io/in/shim-narrow.sb" -- /usr/bin/env DEVELOPER_DIR=$CLT /usr/bin/git --version
 req c-4-git-shim-narrow-read-set "xcrun"
 case_ c-4-git-shim-without-developer-dir-env nonzero "$XL,$GS" -- /usr/bin/git --version
+req c-4-git-shim-without-developer-dir-env "xcode-select"
 G=$CLT/usr/bin/git
 sed 's|(literal "/usr/bin/git")||' "$XL" >"$step/io/in/execlist-six.sb"; X6="$step/io/in/execlist-six.sb"   # option 2 is measured in the form it is offered: six coreutils, no /usr/bin/git literal
 for g in "--version" "status --short" "diff --stat" "log --oneline -1" "add -A" "-c user.name=s -c user.email=s@example.invalid -c commit.gpgsign=false commit -q --allow-empty -m x" "rev-parse --short HEAD"; do
   n="c-5-git-direct-$(echo "$g" | tr -c 'a-z\n' '-' | cut -c1-24)"; case_ "$n" 0 "$X6,$GD" -- /bin/sh -c "$G $g"; done
 case_ c-5-git-direct-without-fragment nonzero "$X6" -- /bin/sh -c "$G --version"
+req c-5-git-direct-without-fragment "Operation not permitted"
 # still refused after the extension
 case_ c-6-python3-system-denied nonzero "$XL,$GS" -- /usr/bin/python3 -c 1
 case_ c-6-curl-denied           nonzero "$XL,$GS" -- /usr/bin/curl --version
@@ -109,5 +113,5 @@ case_ c-6-python3-on-path 0 "$XL" -- /bin/sh -c 'command -v python3; python3 -c 
 case_ a-x1-rebuild-without-apphost-workaround nonzero - -- dotnet build --no-restore --no-incremental single/Single.Tests $NA -p:OutDir="$step/repo/x1out/"
 req a-x1-rebuild-without-apphost-workaround "CreateAppHost"
 echo "pass=$pass fail=$fail" | tee -a "$out/summary.txt"
-echo "env: macOS $(sw_vers -productVersion) $(uname -m), dotnet $(dotnet --version), xunit.v3 3.2.2, CLT git: $("$CLT/usr/bin/git" --version)" | tee -a "$out/summary.txt"
+echo "env: macOS $(sw_vers -productVersion) $(uname -m), dotnet $(dotnet --version), xunit.v3 $(grep -o 'xunit.v3" Version="[0-9.]*' "$here/fixtures/single/Single.Tests/Single.Tests.csproj" | grep -o '[0-9.]*$'), Microsoft.Testing.Platform $(/bin/ls "$step/io/in/cache/nuget/microsoft.testing.platform" | tail -1), CLT git: $("$CLT/usr/bin/git" --version)" | tee -a "$out/summary.txt"
 exit $((fail>0))

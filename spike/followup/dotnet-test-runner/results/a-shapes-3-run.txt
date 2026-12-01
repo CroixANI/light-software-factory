@@ -2,7 +2,7 @@ xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.0)
 [37m  Discovering: Shapes.Tests
 [0m[37m  Discovered:  Shapes.Tests
 [0m[37m  Starting:    Shapes.Tests
-[0m[37m  Finished:    Shapes.Tests (ID = 'f295662c697c5c39f3b4e90db2e6f6a5d137a91bb861f1caecee0b21ee4e2297')
+[0m[37m  Finished:    Shapes.Tests (ID = '03665a7dca2e1ab4b98f67ee13daa66adfe4fdc4a2c8dee3f12e5674fb706a4a')
 [0m[37m=== TEST EXECUTION SUMMARY ===
 [0m[37m   Shapes.Tests  Total: 1, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 0.064s
 [0m[0m

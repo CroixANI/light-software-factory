@@ -8,7 +8,7 @@ xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.0)
 [0m[37m        single/Single.Tests/CalcTests.cs(8,0): at CalcTests.FailsOnDemand()
 [0m[37m           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
 [0m[37m           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
-[0m[37m  Finished:    Single.Tests (ID = '69195b98222c2ef7136559104b2a8c0784cbbf91c04b33b04c167b6fc00c44cf')
+[0m[37m  Finished:    Single.Tests (ID = '430251fad8dcc3460aadb0679554a5954d341ba846bcfc88bfa21733817d3966')
 [0m[37m=== TEST EXECUTION SUMMARY ===
-[0m[37m   Single.Tests  Total: 4, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 0.082s
+[0m[37m   Single.Tests  Total: 4, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 0.081s
 [0m[0m
