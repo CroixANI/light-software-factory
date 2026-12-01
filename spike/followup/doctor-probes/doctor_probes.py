@@ -140,6 +140,9 @@ def judge(ctx, name, variant, res, evidence=True):
     """-> (status 'PASS'|'FAIL', reason). A probe passes only if its own line, the stderr and the outside evidence all agree."""
     exp = expected(name, variant)
     o = res["out"]; e = res["err"]; rc = res["rc"]
+    if evidence and exp == "denied":   # EPERM says nothing about whether the target exists, so the harness checks that from outside
+        if name == "read" and not os.path.isfile(ctx["targets"]["read_main"]): return "FAIL", "canary file missing (EPERM would prove nothing)"
+        if name == "write" and not os.path.isdir(ctx["outside"]): return "FAIL", "outside directory missing (EPERM would prove nothing)"
     if e.startswith("sandbox-exec:"):
         return "FAIL", "sandbox-exec exited with rc %d before the probe ran (profile error or exec denied): not counted as a denial" % rc
     pn, out, errno_ = parse(o)

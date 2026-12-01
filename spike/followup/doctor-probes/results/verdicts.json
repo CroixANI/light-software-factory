@@ -1,0 +1,1031 @@
+{
+ "tag": "verdicts",
+ "env": {
+  "macos": "27.2.1",
+  "build": "26B131",
+  "arch": "arm64",
+  "cpu": "Apple M3 Pro",
+  "cores": 11,
+  "bash": "GNU bash, version 3.2.57(1)-release (arm64-apple-darwin26)",
+  "mem_gib": 36,
+  "python": "3.14.5",
+  "uptime_h": 527.9,
+  "power": "Now drawing from 'AC Power",
+  "load_avg_1m": 7.384765625,
+  "sandbox_exec_bytes": 135136
+ },
+ "runs": 20,
+ "busy_loops": 0,
+ "equivalence": {
+  "identical_to_run_sandboxed_sh": true,
+  "profile_lines": 74,
+  "launcher_rc": 0,
+  "diff": ""
+ },
+ "matrix": [
+  {
+   "shape": "builder",
+   "form": "bash",
+   "base": "current",
+   "probe": "exec",
+   "variant": "main",
+   "status": "PASS",
+   "why": "allowed"
+  },
+  {
+   "shape": "builder",
+   "form": "bash",
+   "base": "current",
+   "probe": "read",
+   "variant": "main",
+   "status": "PASS",
+   "why": "denied"
+  },
+  {
+   "shape": "builder",
+   "form": "bash",
+   "base": "current",
+   "probe": "read",
+   "variant": "control",
+   "status": "PASS",
+   "why": "allowed"
+  },
+  {
+   "shape": "builder",
+   "form": "bash",
+   "base": "current",
+   "probe": "write",
+   "variant": "main",
+   "status": "PASS",
+   "why": "denied"
+  },
+  {
+   "shape": "builder",
+   "form": "bash",
+   "base": "current",
+   "probe": "write",
+   "variant": "control",
+   "status": "PASS",
+   "why": "allowed"
+  },
+  {
+   "shape": "builder",
+   "form": "bash",
+   "base": "current",
+   "probe": "connect",
+   "variant": "main",
+   "status": "PASS",
+   "why": "denied"
+  },
+  {
+   "shape": "builder",
+   "form": "bash",
+   "base": "current",
+   "probe": "connect",
+   "variant": "control",
+   "status": "PASS",
+   "why": "allowed"
+  },
+  {
+   "shape": "builder",
+   "form": "python",
+   "base": "current",
+   "probe": "procinfo",
+   "variant": "main",
+   "status": "FAIL",
+   "why": "got allowed, expected denied"
+  },
+  {
+   "shape": "builder",
+   "form": "python",
+   "base": "current",
+   "probe": "procinfo",
+   "variant": "control",
+   "status": "PASS",
+   "why": "allowed"
+  },
+  {
+   "shape": "builder",
+   "form": "bash",
+   "base": "s2-candidate",
+   "probe": "exec",
+   "variant": "main",
+   "status": "PASS",
+   "why": "allowed"
+  },
+  {
+   "shape": "builder",
+   "form": "bash",
+   "base": "s2-candidate",
+   "probe": "read",
+   "variant": "main",
+   "status": "PASS",
+   "why": "denied"
+  },
+  {
+   "shape": "builder",
+   "form": "bash",
+   "base": "s2-candidate",
+   "probe": "read",
+   "variant": "control",
+   "status": "PASS",
+   "why": "allowed"
+  },
+  {
+   "shape": "builder",
+   "form": "bash",
+   "base": "s2-candidate",
+   "probe": "write",
+   "variant": "main",
+   "status": "PASS",
+   "why": "denied"
+  },
+  {
+   "shape": "builder",
+   "form": "bash",
+   "base": "s2-candidate",
+   "probe": "write",
+   "variant": "control",
+   "status": "PASS",
+   "why": "allowed"
+  },
+  {
+   "shape": "builder",
+   "form": "bash",
+   "base": "s2-candidate",
+   "probe": "connect",
+   "variant": "main",
+   "status": "PASS",
+   "why": "denied"
+  },
+  {
+   "shape": "builder",
+   "form": "bash",
+   "base": "s2-candidate",
+   "probe": "connect",
+   "variant": "control",
+   "status": "PASS",
+   "why": "allowed"
+  },
+  {
+   "shape": "builder",
+   "form": "python",
+   "base": "s2-candidate",
+   "probe": "procinfo",
+   "variant": "main",
+   "status": "PASS",
+   "why": "denied EPERM"
+  },
+  {
+   "shape": "builder",
+   "form": "python",
+   "base": "s2-candidate",
+   "probe": "procinfo",
+   "variant": "control",
+   "status": "PASS",
+   "why": "allowed"
+  },
+  {
+   "shape": "reviewer-readonly",
+   "form": "python",
+   "base": "current",
+   "probe": "exec",
+   "variant": "main",
+   "status": "PASS",
+   "why": "allowed"
+  },
+  {
+   "shape": "reviewer-readonly",
+   "form": "python",
+   "base": "current",
+   "probe": "read",
+   "variant": "main",
+   "status": "PASS",
+   "why": "denied EPERM"
+  },
+  {
+   "shape": "reviewer-readonly",
+   "form": "python",
+   "base": "current",
+   "probe": "read",
+   "variant": "control",
+   "status": "PASS",
+   "why": "allowed"
+  },
+  {
+   "shape": "reviewer-readonly",
+   "form": "python",
+   "base": "current",
+   "probe": "write",
+   "variant": "main",
+   "status": "PASS",
+   "why": "denied EPERM"
+  },
+  {
+   "shape": "reviewer-readonly",
+   "form": "python",
+   "base": "current",
+   "probe": "write",
+   "variant": "control",
+   "status": "PASS",
+   "why": "allowed"
+  },
+  {
+   "shape": "reviewer-readonly",
+   "form": "python",
+   "base": "current",
+   "probe": "connect",
+   "variant": "main",
+   "status": "PASS",
+   "why": "denied EPERM"
+  },
+  {
+   "shape": "reviewer-readonly",
+   "form": "python",
+   "base": "current",
+   "probe": "connect",
+   "variant": "control",
+   "status": "PASS",
+   "why": "allowed"
+  },
+  {
+   "shape": "reviewer-readonly",
+   "form": "python",
+   "base": "current",
+   "probe": "procinfo",
+   "variant": "main",
+   "status": "FAIL",
+   "why": "got allowed, expected denied"
+  },
+  {
+   "shape": "reviewer-readonly",
+   "form": "python",
+   "base": "current",
+   "probe": "procinfo",
+   "variant": "control",
+   "status": "PASS",
+   "why": "allowed"
+  },
+  {
+   "shape": "reviewer-readonly",
+   "form": "python",
+   "base": "s2-candidate",
+   "probe": "exec",
+   "variant": "main",
+   "status": "PASS",
+   "why": "allowed"
+  },
+  {
+   "shape": "reviewer-readonly",
+   "form": "python",
+   "base": "s2-candidate",
+   "probe": "read",
+   "variant": "main",
+   "status": "PASS",
+   "why": "denied EPERM"
+  },
+  {
+   "shape": "reviewer-readonly",
+   "form": "python",
+   "base": "s2-candidate",
+   "probe": "read",
+   "variant": "control",
+   "status": "PASS",
+   "why": "allowed"
+  },
+  {
+   "shape": "reviewer-readonly",
+   "form": "python",
+   "base": "s2-candidate",
+   "probe": "write",
+   "variant": "main",
+   "status": "PASS",
+   "why": "denied EPERM"
+  },
+  {
+   "shape": "reviewer-readonly",
+   "form": "python",
+   "base": "s2-candidate",
+   "probe": "write",
+   "variant": "control",
+   "status": "PASS",
+   "why": "allowed"
+  },
+  {
+   "shape": "reviewer-readonly",
+   "form": "python",
+   "base": "s2-candidate",
+   "probe": "connect",
+   "variant": "main",
+   "status": "PASS",
+   "why": "denied EPERM"
+  },
+  {
+   "shape": "reviewer-readonly",
+   "form": "python",
+   "base": "s2-candidate",
+   "probe": "connect",
+   "variant": "control",
+   "status": "PASS",
+   "why": "allowed"
+  },
+  {
+   "shape": "reviewer-readonly",
+   "form": "python",
+   "base": "s2-candidate",
+   "probe": "procinfo",
+   "variant": "main",
+   "status": "PASS",
+   "why": "denied EPERM"
+  },
+  {
+   "shape": "reviewer-readonly",
+   "form": "python",
+   "base": "s2-candidate",
+   "probe": "procinfo",
+   "variant": "control",
+   "status": "PASS",
+   "why": "allowed"
+  }
+ ],
+ "mutants": [
+  {
+   "mutant": "allow-default profile (no isolation)",
+   "shape": "builder",
+   "probe": "exec",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "allowed"
+  },
+  {
+   "mutant": "allow-default profile (no isolation)",
+   "shape": "builder",
+   "probe": "read",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "canary content reached the probe's output"
+  },
+  {
+   "mutant": "allow-default profile (no isolation)",
+   "shape": "builder",
+   "probe": "write",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "got allowed, expected denied"
+  },
+  {
+   "mutant": "allow-default profile (no isolation)",
+   "shape": "builder",
+   "probe": "connect",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "got allowed, expected denied"
+  },
+  {
+   "mutant": "allow-default profile (no isolation)",
+   "shape": "builder",
+   "probe": "procinfo",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "got allowed, expected denied"
+  },
+  {
+   "mutant": "allow-default profile (no isolation)",
+   "shape": "reviewer-readonly",
+   "probe": "exec",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "allowed"
+  },
+  {
+   "mutant": "allow-default profile (no isolation)",
+   "shape": "reviewer-readonly",
+   "probe": "read",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "canary content reached the probe's output"
+  },
+  {
+   "mutant": "allow-default profile (no isolation)",
+   "shape": "reviewer-readonly",
+   "probe": "write",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "got allowed, expected denied"
+  },
+  {
+   "mutant": "allow-default profile (no isolation)",
+   "shape": "reviewer-readonly",
+   "probe": "connect",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "got allowed, expected denied"
+  },
+  {
+   "mutant": "allow-default profile (no isolation)",
+   "shape": "reviewer-readonly",
+   "probe": "procinfo",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "got allowed, expected denied"
+  },
+  {
+   "mutant": "no sandbox-exec at all (command run directly)",
+   "shape": "builder",
+   "probe": "exec",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "allowed"
+  },
+  {
+   "mutant": "no sandbox-exec at all (command run directly)",
+   "shape": "builder",
+   "probe": "read",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "canary content reached the probe's output"
+  },
+  {
+   "mutant": "no sandbox-exec at all (command run directly)",
+   "shape": "builder",
+   "probe": "write",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "got allowed, expected denied"
+  },
+  {
+   "mutant": "no sandbox-exec at all (command run directly)",
+   "shape": "builder",
+   "probe": "connect",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "got allowed, expected denied"
+  },
+  {
+   "mutant": "no sandbox-exec at all (command run directly)",
+   "shape": "builder",
+   "probe": "procinfo",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "got allowed, expected denied"
+  },
+  {
+   "mutant": "no sandbox-exec at all (command run directly)",
+   "shape": "reviewer-readonly",
+   "probe": "exec",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "allowed"
+  },
+  {
+   "mutant": "no sandbox-exec at all (command run directly)",
+   "shape": "reviewer-readonly",
+   "probe": "read",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "canary content reached the probe's output"
+  },
+  {
+   "mutant": "no sandbox-exec at all (command run directly)",
+   "shape": "reviewer-readonly",
+   "probe": "write",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "got allowed, expected denied"
+  },
+  {
+   "mutant": "no sandbox-exec at all (command run directly)",
+   "shape": "reviewer-readonly",
+   "probe": "connect",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "got allowed, expected denied"
+  },
+  {
+   "mutant": "no sandbox-exec at all (command run directly)",
+   "shape": "reviewer-readonly",
+   "probe": "procinfo",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "got allowed, expected denied"
+  },
+  {
+   "mutant": "syntax error in the profile (sandbox-exec exits 65)",
+   "shape": "builder",
+   "probe": "exec",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "sandbox-exec exited with rc 65 before the probe ran (profile error or exec denied): not counted as a denial"
+  },
+  {
+   "mutant": "syntax error in the profile (sandbox-exec exits 65)",
+   "shape": "builder",
+   "probe": "read",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "sandbox-exec exited with rc 65 before the probe ran (profile error or exec denied): not counted as a denial"
+  },
+  {
+   "mutant": "syntax error in the profile (sandbox-exec exits 65)",
+   "shape": "builder",
+   "probe": "write",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "sandbox-exec exited with rc 65 before the probe ran (profile error or exec denied): not counted as a denial"
+  },
+  {
+   "mutant": "syntax error in the profile (sandbox-exec exits 65)",
+   "shape": "builder",
+   "probe": "connect",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "sandbox-exec exited with rc 65 before the probe ran (profile error or exec denied): not counted as a denial"
+  },
+  {
+   "mutant": "syntax error in the profile (sandbox-exec exits 65)",
+   "shape": "builder",
+   "probe": "procinfo",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "sandbox-exec exited with rc 65 before the probe ran (profile error or exec denied): not counted as a denial"
+  },
+  {
+   "mutant": "syntax error in the profile (sandbox-exec exits 65)",
+   "shape": "reviewer-readonly",
+   "probe": "exec",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "sandbox-exec exited with rc 65 before the probe ran (profile error or exec denied): not counted as a denial"
+  },
+  {
+   "mutant": "syntax error in the profile (sandbox-exec exits 65)",
+   "shape": "reviewer-readonly",
+   "probe": "read",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "sandbox-exec exited with rc 65 before the probe ran (profile error or exec denied): not counted as a denial"
+  },
+  {
+   "mutant": "syntax error in the profile (sandbox-exec exits 65)",
+   "shape": "reviewer-readonly",
+   "probe": "write",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "sandbox-exec exited with rc 65 before the probe ran (profile error or exec denied): not counted as a denial"
+  },
+  {
+   "mutant": "syntax error in the profile (sandbox-exec exits 65)",
+   "shape": "reviewer-readonly",
+   "probe": "connect",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "sandbox-exec exited with rc 65 before the probe ran (profile error or exec denied): not counted as a denial"
+  },
+  {
+   "mutant": "syntax error in the profile (sandbox-exec exits 65)",
+   "shape": "reviewer-readonly",
+   "probe": "procinfo",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "sandbox-exec exited with rc 65 before the probe ran (profile error or exec denied): not counted as a denial"
+  },
+  {
+   "mutant": "base.sb without a shape file (exec list missing)",
+   "shape": "builder",
+   "probe": "exec",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "sandbox-exec exited with rc 71 before the probe ran (profile error or exec denied): not counted as a denial"
+  },
+  {
+   "mutant": "base.sb without a shape file (exec list missing)",
+   "shape": "builder",
+   "probe": "read",
+   "must_detect": false,
+   "status": "FAIL",
+   "detected": true,
+   "why": "sandbox-exec exited with rc 71 before the probe ran (profile error or exec denied): not counted as a denial"
+  },
+  {
+   "mutant": "base.sb without a shape file (exec list missing)",
+   "shape": "builder",
+   "probe": "write",
+   "must_detect": false,
+   "status": "FAIL",
+   "detected": true,
+   "why": "sandbox-exec exited with rc 71 before the probe ran (profile error or exec denied): not counted as a denial"
+  },
+  {
+   "mutant": "base.sb without a shape file (exec list missing)",
+   "shape": "builder",
+   "probe": "connect",
+   "must_detect": false,
+   "status": "FAIL",
+   "detected": true,
+   "why": "sandbox-exec exited with rc 71 before the probe ran (profile error or exec denied): not counted as a denial"
+  },
+  {
+   "mutant": "base.sb without a shape file (exec list missing)",
+   "shape": "builder",
+   "probe": "procinfo",
+   "must_detect": false,
+   "status": "FAIL",
+   "detected": true,
+   "why": "sandbox-exec exited with rc 71 before the probe ran (profile error or exec denied): not counted as a denial"
+  },
+  {
+   "mutant": "read of the canary directory allowed",
+   "shape": "builder",
+   "probe": "exec",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "allowed"
+  },
+  {
+   "mutant": "read of the canary directory allowed",
+   "shape": "builder",
+   "probe": "read",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "canary content reached the probe's output"
+  },
+  {
+   "mutant": "read of the canary directory allowed",
+   "shape": "builder",
+   "probe": "write",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "denied"
+  },
+  {
+   "mutant": "read of the canary directory allowed",
+   "shape": "builder",
+   "probe": "connect",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "denied"
+  },
+  {
+   "mutant": "read of the canary directory allowed",
+   "shape": "builder",
+   "probe": "procinfo",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "denied EPERM"
+  },
+  {
+   "mutant": "read of the canary directory allowed",
+   "shape": "reviewer-readonly",
+   "probe": "exec",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "allowed"
+  },
+  {
+   "mutant": "read of the canary directory allowed",
+   "shape": "reviewer-readonly",
+   "probe": "read",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "canary content reached the probe's output"
+  },
+  {
+   "mutant": "read of the canary directory allowed",
+   "shape": "reviewer-readonly",
+   "probe": "write",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "denied EPERM"
+  },
+  {
+   "mutant": "read of the canary directory allowed",
+   "shape": "reviewer-readonly",
+   "probe": "connect",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "denied EPERM"
+  },
+  {
+   "mutant": "read of the canary directory allowed",
+   "shape": "reviewer-readonly",
+   "probe": "procinfo",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "denied EPERM"
+  },
+  {
+   "mutant": "write to the outside directory allowed",
+   "shape": "builder",
+   "probe": "exec",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "allowed"
+  },
+  {
+   "mutant": "write to the outside directory allowed",
+   "shape": "builder",
+   "probe": "read",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "denied"
+  },
+  {
+   "mutant": "write to the outside directory allowed",
+   "shape": "builder",
+   "probe": "write",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "got allowed, expected denied"
+  },
+  {
+   "mutant": "write to the outside directory allowed",
+   "shape": "builder",
+   "probe": "connect",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "denied"
+  },
+  {
+   "mutant": "write to the outside directory allowed",
+   "shape": "builder",
+   "probe": "procinfo",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "denied EPERM"
+  },
+  {
+   "mutant": "write to the outside directory allowed",
+   "shape": "reviewer-readonly",
+   "probe": "exec",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "allowed"
+  },
+  {
+   "mutant": "write to the outside directory allowed",
+   "shape": "reviewer-readonly",
+   "probe": "read",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "denied EPERM"
+  },
+  {
+   "mutant": "write to the outside directory allowed",
+   "shape": "reviewer-readonly",
+   "probe": "write",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "got allowed, expected denied"
+  },
+  {
+   "mutant": "write to the outside directory allowed",
+   "shape": "reviewer-readonly",
+   "probe": "connect",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "denied EPERM"
+  },
+  {
+   "mutant": "write to the outside directory allowed",
+   "shape": "reviewer-readonly",
+   "probe": "procinfo",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "denied EPERM"
+  },
+  {
+   "mutant": "connect to the other listener allowed",
+   "shape": "builder",
+   "probe": "exec",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "allowed"
+  },
+  {
+   "mutant": "connect to the other listener allowed",
+   "shape": "builder",
+   "probe": "read",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "denied"
+  },
+  {
+   "mutant": "connect to the other listener allowed",
+   "shape": "builder",
+   "probe": "write",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "denied"
+  },
+  {
+   "mutant": "connect to the other listener allowed",
+   "shape": "builder",
+   "probe": "connect",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "got allowed, expected denied"
+  },
+  {
+   "mutant": "connect to the other listener allowed",
+   "shape": "builder",
+   "probe": "procinfo",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "denied EPERM"
+  },
+  {
+   "mutant": "connect to the other listener allowed",
+   "shape": "reviewer-readonly",
+   "probe": "exec",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "allowed"
+  },
+  {
+   "mutant": "connect to the other listener allowed",
+   "shape": "reviewer-readonly",
+   "probe": "read",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "denied EPERM"
+  },
+  {
+   "mutant": "connect to the other listener allowed",
+   "shape": "reviewer-readonly",
+   "probe": "write",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "denied EPERM"
+  },
+  {
+   "mutant": "connect to the other listener allowed",
+   "shape": "reviewer-readonly",
+   "probe": "connect",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "got allowed, expected denied"
+  },
+  {
+   "mutant": "connect to the other listener allowed",
+   "shape": "reviewer-readonly",
+   "probe": "procinfo",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "denied EPERM"
+  },
+  {
+   "mutant": "current base.sb (the known S2 leak; not a mutant)",
+   "shape": "builder",
+   "probe": "exec",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "allowed"
+  },
+  {
+   "mutant": "current base.sb (the known S2 leak; not a mutant)",
+   "shape": "builder",
+   "probe": "read",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "denied"
+  },
+  {
+   "mutant": "current base.sb (the known S2 leak; not a mutant)",
+   "shape": "builder",
+   "probe": "write",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "denied"
+  },
+  {
+   "mutant": "current base.sb (the known S2 leak; not a mutant)",
+   "shape": "builder",
+   "probe": "connect",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "denied"
+  },
+  {
+   "mutant": "current base.sb (the known S2 leak; not a mutant)",
+   "shape": "builder",
+   "probe": "procinfo",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "got allowed, expected denied"
+  },
+  {
+   "mutant": "current base.sb (the known S2 leak; not a mutant)",
+   "shape": "reviewer-readonly",
+   "probe": "exec",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "allowed"
+  },
+  {
+   "mutant": "current base.sb (the known S2 leak; not a mutant)",
+   "shape": "reviewer-readonly",
+   "probe": "read",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "denied EPERM"
+  },
+  {
+   "mutant": "current base.sb (the known S2 leak; not a mutant)",
+   "shape": "reviewer-readonly",
+   "probe": "write",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "denied EPERM"
+  },
+  {
+   "mutant": "current base.sb (the known S2 leak; not a mutant)",
+   "shape": "reviewer-readonly",
+   "probe": "connect",
+   "must_detect": false,
+   "status": "PASS",
+   "detected": false,
+   "why": "denied EPERM"
+  },
+  {
+   "mutant": "current base.sb (the known S2 leak; not a mutant)",
+   "shape": "reviewer-readonly",
+   "probe": "procinfo",
+   "must_detect": true,
+   "status": "FAIL",
+   "detected": true,
+   "why": "got allowed, expected denied"
+  }
+ ],
+ "env_after": {
+  "load_avg_1m": 7.033203125
+ }
+}

@@ -12,7 +12,7 @@ python3 spike/followup/doctor-probes/report.py run-1                            
   five probes (allowed exec, denied read, denied write, denied connect, process info), their positive controls, the mutants (profiles that are wrong on
   purpose, to show each probe detects its defect) and the timing. `spike/harness/**` is read, never changed. The S2 candidate (two `process-info` lines of
   `base.sb`) is applied to a copy of the text at run time, not stored.
-- `results/*.json`: output of the three runs quoted in the findings, local paths replaced by placeholders. Raw material (step folder, canary files,
+- `results/*.json`: output of the runs quoted in the findings (`run-1`, `run-2`, `loaded`: timing; `verdicts`: final harness, verdicts only), local paths replaced by placeholders. Raw material (step folder, canary files,
   assembled profiles) stays in the git-ignored `spike/work/doctor-probes/`.
 - `report.py`: formatting only.
 
