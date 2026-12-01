@@ -3,7 +3,7 @@
 Task 2.3 of `spike-followups-sandbox-auth`, issue #55. Documentation reading only: no code, no `spike/` directory, no request to GitHub with a credential, nothing run against a repository.
 
 ## What was measured
-- **Method:** the public GitHub documentation pages listed below were fetched on **2026-12-01** with the harness's web-fetch tool (anonymous, public pages only; no private page, no sign-in). Each page was read in full by a fetch sub-agent that reported its tables and quotes; the values in this file are what it reported, not an independent re-read of the HTML. None of the pages shows a "last updated" date, so the access date is the only date this file can give. GitHub changes these pages without notice: re-read them before relying on a row.
+- **Method:** the public GitHub documentation pages listed below were fetched on **2026-12-01** with the harness's web-fetch tool (anonymous, public pages only; no private page, no sign-in). Each page was read in full by a fetch sub-agent that reported its tables and quotes; the values in this file are what it reported. A reviewer (a different model, 2026-12-02) re-read against the live pages the pattern rows for the three providers, AWS, Azure, GitHub, npm, NuGet, the push-protection availability and channel tables, the bypass rules, the REST 409 and the billing quotes, and found them matching; pages 6, 7, 8 and 10 were not re-read. None of the pages shows a "last updated" date, so the access date is the only date this file can give. GitHub changes these pages without notice: re-read them before relying on a row.
 - **Pages (all `docs.github.com`, HTTP 200 on the URL given):**
   1. `/en/code-security/secret-scanning/introduction/supported-secret-scanning-patterns` (the pattern table, "supported patterns")
   2. `/en/code-security/secret-scanning/introduction/about-push-protection`
@@ -23,9 +23,11 @@ Task 2.3 of `spike-followups-sandbox-auth`, issue #55. Documentation reading onl
 | Question | Result | Source |
 |---|---|---|
 | Push protection for a **private** repository without a paid plan | **Not available.** Repository-level push protection needs GitHub Secret Protection (a separate licence, sold with Code Security). It exists only on GitHub Team or GitHub Enterprise plans. Page 9: "You need to pay to use Advanced Security features in private repositories on GitHub.com." This matches D-23 and D-41 ("secret scanning is paid for private repositories, off by default") | 2, 8, 9 |
-| Private repository in a **personal** account | **Not covered** on a Free personal account. Page 3: personal-account private repositories are covered only with GitHub Enterprise Cloud with Enterprise Managed Users (or GitHub Enterprise Server with Secret Protection). Whether a personal Free account can buy Secret Protection: **not documented** on the pages read | 3, 9 |
-| Price | **Not documented** on the docs pages read (they point to a pricing page outside `docs.github.com`). Unit of billing: the unique active committer (pushed to a covered repository in the last 90 days; bots excluded) | 9 |
-| **Public** repository | **Covered, free**: page 3 and the table on page 8 list secret scanning and push protection for public repositories without Secret Protection. The same pages say repository-level push protection is *disabled by default* and an admin turns it on, so "free" does not mean "on": **on-by-default for public repositories is not documented** | 2, 3, 8 |
+| Private repository in a **personal** account | **Not covered** on a Free personal account. Page 3: personal-account private repositories are covered only with GitHub Enterprise Cloud with Enterprise Managed Users (or GitHub Enterprise Server with Secret Protection). The pages give no purchase path for a personal account on GitHub.com: Secret Protection is sold to organisations and enterprises (page 9 counts committers holding a Team or Enterprise licence), so for a personal Free account the pages read answer **not available** (apart from the Enterprise Managed Users case) | 3, 9 |
+| Price | **Not documented** on the docs pages read (they point to a pricing page outside `docs.github.com`). Unit of billing: the unique active committer (pushed to a covered repository in the last 90 days; page 9 says "GitHub App bots are ignored"; a machine or service user account is not a GitHub App bot and still counts as a committer) | 9 |
+| **Public** repository: secret scanning (alerts) | **Covered, free, automatic**: page 3 says secret scanning runs automatically and free on public repositories | 3, 8 |
+| **Public** repository: repository-level push protection | **Free, but off by default**: page 8 lists it for public repositories without Secret Protection; page 2 says it is disabled by default and an admin turns it on | 2, 8 |
+| **Public** repository: user-level push protection (next row) | **On by default** for every pusher's account on GitHub.com | 2, 7 |
 | Push protection **for users** (account-level setting, "Push protection for yourself") | On by default, GitHub.com only; stops the user pushing a supported secret to a **public** repository. It creates no alert unless repository-level push protection is also on. Does nothing for a private repository | 2, 7 |
 | Default state of repository-level push protection | Disabled by default; an admin, organisation owner, security manager or enterprise owner enables it | 2 |
 | Push protection for AI-detected ("Copilot") generic secrets | Needs Secret Protection and push protection already on, then a separate toggle ("Push protection for AI-detected secrets"). Public preview, "subject to change". Consumes "Secret Protection AI credits" per scanned push, even when nothing is blocked. Default state: **not documented** | 2, 6, 9 |
@@ -74,7 +76,8 @@ Columns: **SS** = secret scanning user alert; **PP** = push protection. Result p
 | | SAS Token | covered | covered | no |
 | | Cosmos DB Key (has token versions) | covered | covered | yes |
 | | Service Management Certificate | covered | covered | no |
-| | Power Automate Webhook SAS | **not covered** | **not covered** | no |
+| Microsoft (listed under "Microsoft", not "Azure") | Power Automate Webhook SAS | **not covered** | **not covered** | no |
+| Azure (named by their pattern ids; found in the review round, row names on the page may differ) | `azure_logic_apps_url`, `azure_ml_internal_service_principal_identifiable_key`, `azure_sql_internal_default_cloudsa_key` | **not covered** | **not covered** | no |
 
 ### GitHub tokens and package registries (the factory's own pushes and builds)
 
@@ -92,6 +95,8 @@ Columns: **SS** = secret scanning user alert; **PP** = push protection. Result p
 
 ### Generic keys and secrets
 
+Generic patterns are an extension that must be turned on (pages 2, 3): the "covered" in the SS column below holds only where generic-pattern scanning is enabled.
+
 | Pattern | SS | PP | Validity |
 |---|---|---|---|
 | Private keys (EC, RSA, PGP, OpenSSH, generic private key) | covered | covered **only if** generic-pattern push protection is enabled in the repository's security settings and the pattern is enabled at organisation or enterprise level | no |
@@ -100,7 +105,7 @@ Columns: **SS** = secret scanning user alert; **PP** = push protection. Result p
 | MongoDB Atlas database URI with credentials | covered | **not covered** | yes |
 | Heroku Postgres connection URL | covered | covered | no |
 | AI-detected "password" (from code context) | covered | covered, but only with the AI toggle (section 1) | no |
-| Generic "api_key = ..." assignments, "bearer" strings of unknown providers, JWTs | not documented | not documented | - |
+| Generic "api_key = ..." assignments, "bearer" strings of unknown providers, JWTs | not documented (page 3 says generic patterns extend detection to "generic API keys", but the pattern table has no such row) | not documented | - |
 | Custom patterns (regex, defined by the repository or organisation) | covered (user-defined) | covered for command line, UI and REST (page 2) | - |
 | Per-pattern default state of the generic patterns | not documented | not documented | - |
 
@@ -110,7 +115,7 @@ Columns: **SS** = secret scanning user alert; **PP** = push protection. Result p
 |---|---|---|
 | `git push` over the command line | covered | covered |
 | Commits and file uploads in the web UI | covered | covered |
-| REST API: "Create a blob" and "Create or update file contents" | covered | **not covered** |
+| REST API: "Create a blob" and "Create or update file contents" (page 2's table says "REST API requests: supported" without naming endpoints; page 5 narrows it to these two) | covered | **not covered** |
 | REST API: "Create a commit" (Git Data) and other write endpoints | not documented | not documented |
 | GitHub MCP server | covered for public repositories only | not covered |
 
