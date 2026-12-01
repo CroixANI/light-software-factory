@@ -1,0 +1,55 @@
+## macOS 27.2.1 (26B131), arm64, Apple clang version 21.0.0 (clang-2100.4.1.1)
+## header: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sandbox.h
+This header is deprecated and may be removed in a future release.
+   46:API_DEPRECATED("No longer supported", macos(10.5, 10.8), ios(2.0, 6.0), tvos(4.0, 4.0), watchos(1.0, 1.0))
+   66:API_DEPRECATED("No longer supported", macos(10.5, 10.8), ios(2.0, 6.0), tvos(4.0, 4.0), watchos(1.0, 1.0))
+## symbols visible to a plain C program (dlsym)
+   sandbox_init: present
+   sandbox_init_with_parameters: present
+   sandbox_free_error: present
+   sandbox_apply: absent
+   sandbox_compile_file: absent
+   sandbox_create_params: absent
+## deprecation warning when compiling a call to the public sandbox_init:
+   warning: 'sandbox_init' is deprecated: first deprecated in macOS 10.8 - No longer supported [-Wdeprecated-declarations]
+## entry points (api-probe.c)
+sandbox initialization failed: (version 1)(allow default)(deny file-write* (subpath "/private/tmp")): profile not found
+sandbox initialization failed: (version 1)(allow default)(deny file-write* (subpath "/private/tmp")): profile not found
+sandbox_init(sbpl, 0)                                      apply ok; create under denied dir: denied (sandbox active)
+sandbox_init(sbpl, SANDBOX_NAMED)                          apply FAILED; create under denied dir: allowed (no sandbox)
+sandbox_init("no-write", SANDBOX_NAMED)                    apply ok; create under denied dir: denied (sandbox active)
+sandbox_init_with_parameters(sbpl, 0, params)              apply ok; create under denied dir: denied (sandbox active)
+sandbox_init_with_parameters(sbpl, SANDBOX_NAMED, params)  apply FAILED; create under denied dir: allowed (no sandbox)
+## error paths (exit code; first stderr line; stderr size on success)
+   sandbox-exec ok-run: rc=0 stderr_bytes=0
+   sandbox-exec syntax error: rc=65 first_line=sandbox-exec: unbound variable: bogus at <dir>/bad.sb, line 1, column 27
+   sandbox-exec exec denied: rc=71 first_line=execvp() of '/usr/bin/true' failed: Operation not permitted
+   sandbox-exec missing -D: rc=65 first_line=invalid data type of path filter; expected pattern, got boolean
+   sandbox-exec unused -D: rc=0
+   sandbox-exec missing profile file: rc=65 first_line=<dir>/missing.sb: No such file or directory
+   sandbox-exec no -f: rc=64
+   sbinit ok-run: rc=0 stderr_bytes=0
+   sbinit syntax error: rc=65 first_line=sandbox initialization failed: unbound variable: bogus at <input string>, line 1, column 27
+   sbinit exec denied: rc=71 first_line=execvp() of '/usr/bin/true' failed: Operation not permitted
+   sbinit missing -D: rc=65 first_line=sandbox initialization failed: invalid data type of path filter; expected pattern, got boolean
+   sbinit unused -D: rc=0
+   sbinit missing profile file: rc=66 first_line=profile: No such file or directory
+   sbinit no -f: rc=64
+## nesting: outer = p.sb ((deny default), exec/fork/read allowed, writes only to OUT); the inner launcher then applies a second profile
+   outer=sandbox-exec inner=sandbox-exec inner-profile=p.sb: rc=0 
+   outer=sandbox-exec inner=sandbox-exec inner-profile=inner-narrower.sb: rc=71 sandbox-exec: sandbox_apply: Operation not permitted
+   outer=sandbox-exec inner=sandbox-exec inner-profile=inner-allow.sb: rc=71 sandbox-exec: sandbox_apply: Operation not permitted
+   outer=sandbox-exec inner=sbinit inner-profile=p.sb: rc=0 
+   outer=sandbox-exec inner=sbinit inner-profile=inner-narrower.sb: rc=65 sandbox initialization failed: Operation not permitted
+   outer=sandbox-exec inner=sbinit inner-profile=inner-allow.sb: rc=65 sandbox initialization failed: Operation not permitted
+   outer=sbinit inner=sandbox-exec inner-profile=p.sb: rc=0 
+   outer=sbinit inner=sandbox-exec inner-profile=inner-narrower.sb: rc=71 sandbox-exec: sandbox_apply: Operation not permitted
+   outer=sbinit inner=sandbox-exec inner-profile=inner-allow.sb: rc=71 sandbox-exec: sandbox_apply: Operation not permitted
+   outer=sbinit inner=sbinit inner-profile=p.sb: rc=0 
+   outer=sbinit inner=sbinit inner-profile=inner-narrower.sb: rc=65 sandbox initialization failed: Operation not permitted
+   outer=sbinit inner=sbinit inner-profile=inner-allow.sb: rc=65 sandbox initialization failed: Operation not permitted
+## start-up cost: 200 runs of /usr/bin/true under p.sb (seconds, total)
+   sandbox-exec: 2s
+   sbinit: 3s
+## signing: sandbox-exec: Identifier=com.apple.sandbox-exec Platform identifier=27 TeamIdentifier=not set 
+   sbinit: CodeDirectory v=20400 size=383 flags=0x20002(adhoc,linker-signed) hashes=9+0 location=embedded Signature=adhoc 
