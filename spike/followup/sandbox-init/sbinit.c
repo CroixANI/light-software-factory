@@ -17,11 +17,11 @@ extern void sandbox_free_error(char *errorbuf);
 
 int main(int argc, char **argv) {
   const char *file = NULL;
-  const char *params[2 * 32 + 1];
+  const char *params[2 * 16 + 1];   /* up to 16 -D pairs */
   int np = 0, i = 1;
   for (; i < argc && argv[i][0] == '-'; i++) {
     if (!strcmp(argv[i], "-f") && i + 1 < argc) file = argv[++i];
-    else if (!strcmp(argv[i], "-D") && i + 1 < argc && np < 32) {
+    else if (!strcmp(argv[i], "-D") && i + 1 < argc && np < 32 /* entries: key + value */) {
       char *kv = strdup(argv[++i]), *eq = strchr(kv, '=');
       if (!eq) { fprintf(stderr, "sbinit: bad -D %s\n", argv[i]); return 64; }
       *eq = 0; params[np++] = kv; params[np++] = eq + 1;

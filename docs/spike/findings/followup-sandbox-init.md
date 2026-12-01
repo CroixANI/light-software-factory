@@ -37,28 +37,28 @@ Both binaries take `-f profile -D K=V … command args`. `misc.sh` (`results/mis
 | Case | `sandbox-exec` | `sbinit` |
 |---|---|---|
 | Valid profile, command allowed | exit 0, 0 bytes stderr | exit 0, 0 bytes stderr |
-| Syntax error in the profile | exit 65, parser message with file name | exit 65, same parser message but `<input string>` instead of the file name, **printed twice** (once by libsandbox, once by the launcher) |
+| Syntax error in the profile | exit 65, parser message with file name | exit 65, same parser message but `<input string>` instead of the file name, and the message appears **twice** (12 stderr lines against 6: libsandbox prints it, then the launcher repeats it) |
 | Command exec denied by the profile | exit 71, `execvp() of '…' failed: Operation not permitted` | exit 71, same text |
 | A `(param …)` used but no `-D` given | exit 65 (`invalid data type of path filter …`) | exit 65, same message |
 | Unused `-D` | exit 0 | exit 0 |
 | Profile file missing | exit 65 | exit **66** (the launcher's own code; a difference only for a caller that reads this code) |
 | No `-f` | exit 64 | exit 64 |
 | Nested apply under the outer profile (`(deny default)`, exec/fork/read allowed) | the same profile again: ok. A narrower profile or `(allow default)`: **denied**, exit 71 `sandbox_apply: Operation not permitted` | same profile again: ok. Narrower or `(allow default)`: denied, exit 65 `sandbox initialization failed: Operation not permitted`. The result is the same for all four outer/inner pairings of the two binaries |
-| Start-up, 200 runs of `/usr/bin/true` | 3 s | 2 s (within timer resolution; no measurable cost) |
+| Start-up, 200 runs of `/usr/bin/true` (whole seconds; three runs of `misc.sh`) | 2–3 s | 2–3 s (no measurable difference at this resolution) |
 
 The environment, working directory and open file descriptors pass through `sbinit` unchanged (it applies the profile and calls `execvp`; checked by the claude pipe run in §4 and by the hostile-probe sets, which use the real launchers).
 
 ## 3. Role profiles and hostile probes: same verdicts?
 
-Method: the archived probe sets were run **unchanged** (copied into the git-ignored `spike/work/`, their committed results untouched) through each binary, in turn, by `spike/followup/sandbox-init/run-sets.sh exec|init s12|s34`. Only the name of the sandbox binary inside the copied `run-sandboxed.sh` differs (same command line). Verdicts compared with `compare.py` (per probe: the `outcome` `denied|succeeded|refused|error`; plus exit codes and text files; digit runs of 4 or more are normalised because pids differ per run).
+Method: the archived probe sets were run **unchanged** (copied into the git-ignored `spike/work/`, their committed results untouched) through each binary, in turn, by `spike/followup/sandbox-init/run-sets.sh exec|init s12|s34`. Only the name of the sandbox binary inside the copied `run-sandboxed.sh` differs (same command line). Verdicts compared with `compare.py` (per probe: the `outcome` `denied|succeeded|refused|error`, paired by name **and occurrence number** because names such as `read-path` repeat; plus exit codes and text files; a file present in only one tree counts as a difference; digit runs of 4 or more that are not part of `host:port` are normalised because pids differ per run). Review round 1 found that an earlier version of the script collapsed repeated names; it was fixed and every comparison re-run. Self-test: flipping one `read-path` verdict in a copy of a result tree is reported as `DIFF`.
 
 | Set | Profiles | Verdicts compared | Identical | Different |
 |---|---|---|---|---|
-| S1–S2 (`spike/sandbox/s1-s2/run.sh`): reads denied, no IPC route, signals, process info, `launchctl`/`open`/`osascript`/`security`, canaries in argv/env | `reviewer-readonly`, `builder` (+ unsandboxed baseline) | 98 | 98 | 0 |
-| S3–S4 (`spike/sandbox/s3-s4/run.sh`): network (direct IP, UDP, DNS, mDNS socket, loopback ports, gateway CONNECT), writes (repo, io, caches, overlay, symlinks, renames), diff check | `reviewer-readonly`, `builder`, `check-step`, `restore` (the modelled shapes of that task) + builder-benign + baseline | 329 | 329 | 0 |
+| S1–S2 (`spike/sandbox/s1-s2/run.sh`): reads denied, no IPC route, signals, process info, `launchctl`/`open`/`osascript`/`security`, canaries in argv/env | `reviewer-readonly`, `builder` (+ unsandboxed baseline) | 120 | 120 | 0 |
+| S3–S4 (`spike/sandbox/s3-s4/run.sh`): network (direct IP, UDP, DNS, mDNS socket, loopback ports, gateway CONNECT), writes (repo, io, caches, overlay, symlinks, renames), diff check | `reviewer-readonly`, `builder`, `check-step`, `restore` (the modelled shapes of that task) + builder-benign + baseline | 333 | 333 | 0 |
 
-Outputs: `results/compare-s12.txt`, `results/compare-s34.txt`. As a cross-check the `sbinit` runs were also compared with the **committed results of the archived tasks** (`results/compare-committed-*.txt`): 98/98 and 329/329 identical. So the fresh `sandbox-exec` runs reproduce the archived ones on this macOS, and `sbinit` matches both.
-Differences, complete list: none in any verdict. Informational, same verdict: counts that vary per run (number of listed pids, byte length of the parent's argv: the path of the swapped binary is longer than `/usr/bin/sandbox-exec`) and a resolved IP of `github.com` in the unsandboxed baseline.
+Outputs: `results/compare-s12.txt`, `results/compare-s34.txt`. As a cross-check the `sbinit` runs were also compared with the **committed results of the archived tasks** (`results/compare-committed-*.txt`): 120/120 and 333/333 identical. So the fresh `sandbox-exec` runs reproduce the archived ones on this macOS, and `sbinit` matches both.
+Differences, complete list: none in any verdict. Informational, same verdict: counts that vary per run (number of listed pids, byte length of the parent's argv: one byte, not explained: the parent in this probe is the launcher chain, whose argv holds the binary path) and a resolved IP of `github.com` in the unsandboxed baseline.
 Same-verdict findings carried over, not new: the S2 leak (`KERN_PROCARGS2` of other owner processes readable: "succeeded" in both, the open item of the archived tasks) is reproduced unchanged under `sbinit`; this task does not fix it (task 1.4).
 Not run through `sbinit`: S5 (`dotnet`/`npm` offline) and the real provider CLIs under the role profiles other than claude in §4; the verdict equality was shown for the probe sets, not for every tool.
 
@@ -74,19 +74,19 @@ Command: `spike/followup/sandbox-init/claude-fd3.sh` (output: `results/claude-fd
 | D (control) | no token, dummy `ANTHROPIC_API_KEY`, via `sbinit` | 2 requests, `Authorization` **absent** (2/2) (the key route sends `x-api-key`) |
 | E (control) | token on a **regular-file** fd 3 (`3< file`), via `sbinit` | 0 requests; `Not logged in` |
 
-Outcome: **header present** through `sbinit`, same as through `sandbox-exec`; the fd 3 pipe route is not affected by swapping the launcher. The regular-file fd does not authenticate under `sbinit` either, matching the claude findings §4.1. Observation: the request paths in the mock are absolute URIs (`http://127.0.0.1:<port>/v1/messages`) because the launcher also sets `HTTP_PROXY` to the same port; this is a property of the test set-up. **Not shown:** that a real token is accepted by the provider (goes to 3.3); the CLI's tool shell under the launcher (needs the scripted mock of task 1.3).
+Outcome: **header present** through `sbinit`, same as through `sandbox-exec`; the fd 3 pipe route is not affected by swapping the launcher. The regular-file fd does not authenticate under `sbinit` either, matching the claude findings §4.1. Further observations: with the key route (run D) the `x-api-key` header arrived 2/2 and `Authorization` did not; the CLI's reply in A, B, D is the mock's 401 (`api_error_status` 401), in C and E `Not logged in`. The request paths in the mock are absolute URIs (`http://127.0.0.1:<port>/v1/messages`) because the launcher also sets `HTTP_PROXY` to the same port; this is a property of the test set-up. **Not shown:** that a real token is accepted by the provider (goes to 3.3); the CLI's tool shell under the launcher (needs the scripted mock of task 1.3).
 
 ## 5. Result
 
-- `sandbox_init_with_parameters`, called by a ~46-line C launcher, applies the repository's existing profile files with the same parameters and gave **no verdict difference** on the S1–S4 probe sets for the four role profiles (427 compared verdicts), and the claude fd 3 pipe route still carries the `Authorization` header.
-- It rests on a **private entry point** (`sandbox_init_with_parameters`, not in the public header) and on `flags = 0` for SBPL text, which the public header does not document (it says `SANDBOX_NAMED`). The public function and the header are marked deprecated since macOS 10.8 ("No longer supported"); the header says it may be removed. `sandbox-exec` is deprecated on paper only (man page; S6). So both ways use the same engine and the same kind of unsupported surface; this measurement does not show that one will outlive the other.
+- `sandbox_init_with_parameters`, called by a ~46-line C launcher, applies the repository's existing profile files with the same parameters and gave **no verdict difference** on the S1–S4 probe sets for the four role profiles (453 compared verdicts), and the claude fd 3 pipe route still carries the `Authorization` header.
+- It rests on a **private entry point** (`sandbox_init_with_parameters`, not in the public header) and on `flags = 0` for SBPL text, which the public header does not document (it says `SANDBOX_NAMED`). The public function and the header are marked deprecated since macOS 10.8 ("No longer supported"); the header says it may be removed. `sandbox-exec` is deprecated on paper only (man page; S6). So both ways appear to use the same engine (inferred, not measured) and the same kind of unsupported surface; this measurement does not show that one will outlive the other.
 - Practical differences: `sbinit` must be built and signed by the project (clang/Xcode command line tools), `sandbox-exec` ships with the OS; error texts and one exit code differ (§2); `sbinit` sits in the process that applies the profile, so a bug there is in the safety path.
 
 ## Options (owner's choice)
 
 1. **Keep `sandbox-exec`** (D-63 today). No new binary. Risk: removal or behaviour change in a macOS release; S6 says the adapter must treat "missing or not working" as a normal state (and `doctor` marks providers `unsupported`).
 2. **Switch to a `sandbox_init` launcher.** Removes the dependency on the `sandbox-exec` binary only, not on libsandbox; adds a project-owned binary to build, sign and keep working; relies on a private entry point and an undocumented flag value.
-3. **Support both**, `sandbox-exec` first and the launcher as the fallback when `sandbox-exec` is missing or fails its probe. Needs both paths kept tested (the comparison scripts here can be the regression test) and an owner rule for which one counts when they disagree (this run: they never did).
+3. **Support both**, `sandbox-exec` first and the launcher as the fallback when `sandbox-exec` is missing or fails its probe. Needs both paths kept tested (the comparison scripts here can be the regression test) and an owner rule for which one counts when they disagree (in these runs they did not differ).
 
 ## Not done / open
 

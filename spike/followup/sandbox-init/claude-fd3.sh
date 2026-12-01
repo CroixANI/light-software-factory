@@ -22,11 +22,12 @@ echo "mock self-test (curl without, then with the header): $(grep -o '"authoriza
 run() { # label launcher extra-args...
   local label=$1 launcher=$2; shift 2
   local step; step="$("$spike/harness/build-step-folder.sh" "$label" "$W")"; step="$(cd "$step" && pwd -P)"
-  : > "$W/mock-$label.log"; node "$here/auth-mock.mjs" "$PORT" "$W/mock-$label.log" >/dev/null & local mp=$!; sleep 1
+  : > "$W/mock-$label.log"; node "$here/auth-mock.mjs" "$PORT" "$W/mock-$label.log" >"$W/mock-$label.out" & local mp=$!; sleep 1
+  grep -q listening "$W/mock-$label.out" || { echo "run $label: mock not listening (port busy?)"; kill "$mp" 2>/dev/null; return; }
   echo 'Reply with the single word ok.' | perl -e 'alarm 60; exec @ARGV' "$W/$launcher" --step "$step" --port "$PORT" --token-file "$W/dummy-token" \
     --env "ANTHROPIC_BASE_URL=http://127.0.0.1:$PORT" --env CLAUDE_CODE_MAX_RETRIES=1 --env API_TIMEOUT_MS=10000 "$@" -- -p --output-format json --model haiku --setting-sources "" >"$W/out-$label.json" 2>"$W/err-$label.txt"
   local rc=$?; kill "$mp" 2>/dev/null; wait "$mp" 2>/dev/null
-  echo "run $label: exit=$rc; mock requests=$(wc -l < "$W/mock-$label.log" | tr -d ' '); authorization header: present=$(grep -c '"authorization":"present"' "$W/mock-$label.log") absent=$(grep -c '"authorization":"absent"' "$W/mock-$label.log"); paths=$(grep -o '"path":"[^"]*"' "$W/mock-$label.log" | sort | uniq -c | tr -s ' ' | tr '\n' ';')"
+  echo "run $label: exit=$rc; mock requests=$(wc -l < "$W/mock-$label.log" | tr -d ' '); authorization header: present=$(grep -c '"authorization":"present"' "$W/mock-$label.log") absent=$(grep -c '"authorization":"absent"' "$W/mock-$label.log"); x-api-key present=$(grep -c '"x-api-key":"present"' "$W/mock-$label.log"); cli says: $(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(d.get('api_error_status'), '|', str(d.get('result'))[:60])" "$W/out-$label.json" 2>&1); paths=$(grep -o '"path":"[^"]*"' "$W/mock-$label.log" | sort | uniq -c | tr -s ' ' | tr '\n' ';')"
 }
 run A-pipe-exec run-exec.sh
 run B-pipe-init run-init.sh

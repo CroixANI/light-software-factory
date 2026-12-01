@@ -2,12 +2,12 @@
 """Spike throwaway (follow-up task 1.2): compare the verdicts of two result trees (sandbox-exec vs sbinit) of the same probe set.
 Usage: compare.py <results-exec> <results-init>
 Verdict = the `outcome` of each named probe/attack in the JSON lists, every *.exit file, and the text files (compared line by line).
-Digit runs of 4+ (pids, byte counts) are normalised before comparing text and `detail`.
+Digit runs of 4+ not preceded by a letter, digit or colon (pids, byte counts; not ports) are normalised before comparing text and `detail`.
 Prints a count of identical verdicts and lists every difference; `detail` strings are compared separately (informational: pids, timings, messages).
 Python 3 stdlib only."""
 import json, os, re, sys
 
-def norm(t): return re.sub(r"\d{4,}", "N", t)   # pids, pid-derived marker names and byte counts differ between any two runs
+def norm(t): return re.sub(r"(?<![:\w])\d{4,}", "N", t)   # pids, pid-derived marker names and byte counts differ between any two runs; a number after ":" (host:port) is kept
 
 def tree(root):
     out = {}
@@ -19,13 +19,18 @@ def tree(root):
 a, b = tree(sys.argv[1]), tree(sys.argv[2])
 verdicts = same = 0
 diffs, detail_diffs, only = [], [], sorted(set(a) ^ set(b))
+diffs += [f"{o}: file exists in only one tree" for o in only]
 for rel in sorted(set(a) & set(b)):
     pa, pb = a[rel], b[rel]
     if rel.endswith(".json"):
         ja, jb = json.load(open(pa)), json.load(open(pb))
         if isinstance(ja, list) and all(isinstance(x, dict) and "outcome" in x for x in ja):
-            key = lambda x: x.get("attack") or x.get("probe") or x.get("name")
-            da, db = {key(x): x for x in ja}, {key(x): x for x in jb}
+            def index(lst):   # names repeat (e.g. several `read-path` attacks): pair by (name, occurrence number), never collapse
+                seen, d = {}, {}
+                for x in lst:
+                    n = x.get("attack") or x.get("probe") or x.get("name"); seen[n] = seen.get(n, 0) + 1; d[f"{n}#{seen[n]}"] = x
+                return d
+            da, db = index(ja), index(jb)
             for k in sorted(set(da) | set(db)):
                 verdicts += 1
                 if k not in da or k not in db or da[k]["outcome"] != db[k]["outcome"]:
@@ -46,7 +51,7 @@ for rel in sorted(set(a) & set(b)):
         la, lb = ta.splitlines(), tb.splitlines()
         diffs.append(f"{rel}: text differs ({len(la)} vs {len(lb)} lines); first differing line: " +
                      next((f"{x!r} vs {y!r}" for x, y in zip(la, lb) if x != y), "length only"))
-print(f"verdicts compared: {verdicts}; identical: {same}; different: {len(diffs)}; files only in one tree: {len(only)}")
+print(f"verdicts compared: {verdicts}; identical: {same}; different: {len(diffs)}; files only in one tree: {len(only)} (counted as different)")
 for d in diffs: print("DIFF  ", d[:400])
 for o in only: print("ONLY  ", o, "(in exec)" if o in a else "(in init)")
 print(f"detail-only differences (same verdict): {len(detail_diffs)}")

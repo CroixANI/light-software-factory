@@ -1,3 +1,3 @@
-verdicts compared: 329; identical: 329; different: 0; files only in one tree: 0
+verdicts compared: 333; identical: 333; different: 0; files only in one tree: 0 (counted as different)
 detail-only differences (same verdict): 1
-detail baseline/net.json :: dns-github.com: 'resolved 140.82.121.3' vs 'resolved 140.82.121.4'
+detail baseline/net.json :: dns-github.com#1: 'resolved 140.82.121.3' vs 'resolved 140.82.121.4'

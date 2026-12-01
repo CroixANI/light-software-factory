@@ -3,7 +3,7 @@
 set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd -P)"; spike="$(cd "$here/../.." && pwd -P)"; SBI="$("$here/build.sh")"; W="$spike/work/sandbox-init"
 echo "## macOS $(sw_vers -productVersion) ($(sw_vers -buildVersion)), $(uname -m), $(clang --version | head -1)"
-echo "## header: $(xcrun --show-sdk-path)/usr/include/sandbox.h"; sed -n '7p' "$(xcrun --show-sdk-path)/usr/include/sandbox.h" | sed 's/^ \* //'
+echo "## header: <SDK>/usr/include/sandbox.h (Xcode $(xcodebuild -version 2>/dev/null | head -1 | cut -d" " -f2) SDK)"; sed -n '7p' "$(xcrun --show-sdk-path)/usr/include/sandbox.h" | sed 's/^ \* //'
 grep -n "API_DEPRECATED" "$(xcrun --show-sdk-path)/usr/include/sandbox.h" | sed 's/^/   /'
 echo "## symbols visible to a plain C program (dlsym)"; (cd "$W" && cat > sym.c <<'EOS'
 #include <dlfcn.h>
@@ -23,7 +23,7 @@ echo '(version 1)(deny default)(bogus)' > "$T/bad.sb"; echo '(version 1)(deny de
 echo "## error paths (exit code; first stderr line; stderr size on success)"
 for L in /usr/bin/sandbox-exec "$SBI"; do n=$(basename "$L")
   "$L" -f "$T/p.sb" -D OUT="$T" /usr/bin/true 2>"$T/e"; echo "   $n ok-run: rc=$? stderr_bytes=$(wc -c < "$T/e" | tr -d ' ')"
-  "$L" -f "$T/bad.sb" /usr/bin/true 2>"$T/e"; echo "   $n syntax error: rc=$? first_line=$(head -1 "$T/e" | sed "s#$T#<dir>#g")"
+  "$L" -f "$T/bad.sb" /usr/bin/true 2>"$T/e"; echo "   $n syntax error: rc=$? first_line=$(head -1 "$T/e" | sed "s#$T#<dir>#g") stderr_lines=$(wc -l < "$T/e" | tr -d ' ')"
   "$L" -f "$T/noexec.sb" /usr/bin/true 2>"$T/e"; echo "   $n exec denied: rc=$? first_line=$(head -1 "$T/e" | sed -e 's/^[a-z-]*: //')"
   "$L" -f "$T/p.sb" /usr/bin/true 2>"$T/e"; echo "   $n missing -D: rc=$? first_line=$(head -1 "$T/e" | sed -e 's/^[a-z-]*: //')"
   "$L" -f "$T/p.sb" -D OUT="$T" -D UNUSED=1 /usr/bin/true 2>"$T/e"; echo "   $n unused -D: rc=$?"
