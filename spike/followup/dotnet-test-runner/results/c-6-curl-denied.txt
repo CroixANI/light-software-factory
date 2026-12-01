@@ -1,0 +1,1 @@
+env: /usr/bin/curl: Operation not permitted

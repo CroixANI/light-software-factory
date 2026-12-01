@@ -1,0 +1,10 @@
+AGENTS.md
+CLAUDE.local.md
+CLAUDE.md
+GEMINI.md
+global.json
+multi
+README.md
+shapes
+single
+src

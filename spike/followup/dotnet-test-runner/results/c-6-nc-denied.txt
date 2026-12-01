@@ -1,0 +1,1 @@
+env: /usr/bin/nc: Operation not permitted

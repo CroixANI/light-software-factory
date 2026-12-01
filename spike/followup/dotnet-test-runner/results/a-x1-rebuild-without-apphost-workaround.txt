@@ -1,0 +1,30 @@
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018: The "CreateAppHost" task failed unexpectedly. [<step>/repo/single/Single.Tests/Single.Tests.csproj]
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018: System.OverflowException: Arithmetic operation resulted in an overflow. [<step>/repo/single/Single.Test
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018:    at Interop.Sys.IsMemberOfGroup(UInt32 gid) [<step>/repo/single/Single.Tests/Single.Tests.csproj]
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018:    at System.IO.FileStatus.IsModeReadOnlyCore() [<step>/repo/single/Single.Tests/Single.Tests.csproj]
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018:    at System.IO.FileStatus.get_HasReadOnlyFlag() [<step>/repo/single/Single.Tests/Single.Tests.csproj]
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018:    at System.IO.FileStatus.GetAttributes(SafeFileHandle handle, ReadOnlySpan`1 path, ReadOnlySpan`1 fil
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018:    at System.IO.FileInfo.get_Length() [<step>/repo/single/Single.Tests/Single.Tests.csproj]
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018:    at Microsoft.NET.HostModel.AppHost.HostWriter.<>c__DisplayClass8_0.<CreateAppHost>b__1() [<step>/rep
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018:    at Microsoft.NET.HostModel.RetryUtil.RetryOnIOError(Action func) [<step>/repo/single/Single.Tests/Si
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018:    at Microsoft.NET.HostModel.AppHost.HostWriter.CreateAppHost(String appHostSourceFilePath, String app
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018:    at Microsoft.NET.Build.Tasks.CreateAppHost.ExecuteCore() [<step>/repo/single/Single.Tests/Single.Tes
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018:    at Microsoft.NET.Build.Tasks.TaskBase.Execute() [<step>/repo/single/Single.Tests/Single.Tests.csproj
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018:    at Microsoft.Build.BackEnd.TaskExecutionHost.Execute() [<step>/repo/single/Single.Tests/Single.Tests
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018:    at Microsoft.Build.BackEnd.TaskBuilder.ExecuteInstantiatedTask(TaskExecutionHost taskExecutionHost, 
+
+Build FAILED.
+
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018: The "CreateAppHost" task failed unexpectedly. [<step>/repo/single/Single.Tests/Single.Tests.csproj]
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018: System.OverflowException: Arithmetic operation resulted in an overflow. [<step>/repo/single/Single.Test
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018:    at Interop.Sys.IsMemberOfGroup(UInt32 gid) [<step>/repo/single/Single.Tests/Single.Tests.csproj]
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018:    at System.IO.FileStatus.IsModeReadOnlyCore() [<step>/repo/single/Single.Tests/Single.Tests.csproj]
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018:    at System.IO.FileStatus.get_HasReadOnlyFlag() [<step>/repo/single/Single.Tests/Single.Tests.csproj]
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018:    at System.IO.FileStatus.GetAttributes(SafeFileHandle handle, ReadOnlySpan`1 path, ReadOnlySpan`1 fil
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018:    at System.IO.FileInfo.get_Length() [<step>/repo/single/Single.Tests/Single.Tests.csproj]
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018:    at Microsoft.NET.HostModel.AppHost.HostWriter.<>c__DisplayClass8_0.<CreateAppHost>b__1() [<step>/rep
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018:    at Microsoft.NET.HostModel.RetryUtil.RetryOnIOError(Action func) [<step>/repo/single/Single.Tests/Si
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018:    at Microsoft.NET.HostModel.AppHost.HostWriter.CreateAppHost(String appHostSourceFilePath, String app
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018:    at Microsoft.NET.Build.Tasks.CreateAppHost.ExecuteCore() [<step>/repo/single/Single.Tests/Single.Tes
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018:    at Microsoft.NET.Build.Tasks.TaskBase.Execute() [<step>/repo/single/Single.Tests/Single.Tests.csproj
+/usr/local/share/dotnet/sdk/10.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.targets(850,5): error MSB4018:    at Microsoft.Build.BackEnd.TaskExecutionHost.Execute() [<step>/repo/single/Single.Tests/Single.Tests

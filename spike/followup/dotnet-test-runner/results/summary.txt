@@ -1,0 +1,70 @@
+PASS rc=0     1s a-single-1-restore
+PASS rc=0     2s a-single-2-build
+PASS rc=0     0s a-single-3-run
+PASS text  a-single-3-run contains 'Total: 4, Errors: 0, Failed: 0'
+PASS rc=0     2s a-multi-1-restore
+PASS rc=0     3s a-multi-2-build
+PASS rc=0     1s a-multi-3-run
+PASS text  a-multi-3-run contains 'Total: 1, Errors: 0, Failed: 0'
+PASS rc=0     0s a-shapes-1-restore
+PASS rc=0     3s a-shapes-2-build
+PASS rc=0     0s a-shapes-3-run
+PASS text  a-shapes-3-run contains 'Total: 1, Errors: 0, Failed: 0'
+PASS text  a-shapes-2-build contains 'SPK001'
+PASS rc=1     0s a-single-4-red-exit-code
+PASS text  a-single-4-red-exit-code contains 'Failed: 1'
+PASS rc=134   1s a-x2-dotnet-test-mtp-no-socket-rule
+PASS text  a-x2-dotnet-test-mtp-no-socket-rule contains 'NamedPipeServerStream'
+PASS rc=134   1s a-x3-dotnet-test-mtp-unix-socket-rule
+PASS text  a-x3-dotnet-test-mtp-unix-socket-rule contains 'NamedPipeServerStream'
+PASS rc=126   0s a-x4-apphost-exec-denied
+PASS text  a-x4-apphost-exec-denied contains 'Operation not permitted'
+PASS rc=124  41s a-x6-solution-restore-default-parallelism-hangs
+PASS rc=1     0s a-x5-control-loopback-bind-denied
+PASS text  a-x5-control-loopback-bind-denied contains 'Operation not permitted'
+PASS rc=126   0s c-0-baseline-cat-denied
+PASS text  c-0-baseline-cat-denied contains 'Operation not permitted'
+PASS rc=0     0s c-1-exec-cat
+PASS rc=0     1s c-1-exec-ls
+PASS rc=0     0s c-1-exec-head
+PASS rc=0     0s c-1-exec-tail
+PASS rc=0     0s c-1-exec-echo
+PASS rc=0     0s c-1-exec-sort
+PASS rc=0     1s c-2-pipeline-dotnet-tail
+PASS rc=0     0s c-2-pipeline-ls-sort-head-grep
+PASS rc=0     1s c-2-pipeline-test-grep
+PASS rc=0     0s c-2-pipeline-cat-grep-sort
+PASS rc=0     0s c-3-git-resolves
+PASS rc=1     0s c-3-git-shim-only
+PASS text  c-3-git-shim-only contains 'xcode-select'
+PASS rc=0     1s c-4-git-shim-git---version
+PASS rc=0     0s c-4-git-shim-git-status---short
+PASS rc=0     0s c-4-git-shim-git-diff---stat
+PASS rc=0     0s c-4-git-shim-git-log---oneline---
+PASS rc=0     1s c-4-git-shim-git-add---
+PASS rc=0     0s c-4-git-shim-git--c-user-name-s--c-us
+PASS rc=0     0s c-4-git-shim-git-rev-parse---short---
+PASS rc=1     0s c-4-git-shim-without-developer-dir-env
+PASS rc=0     1s c-5-git-direct---version
+PASS rc=0     0s c-5-git-direct-status---short
+PASS rc=0     0s c-5-git-direct-diff---stat
+PASS rc=0     0s c-5-git-direct-log---oneline---
+PASS rc=0     0s c-5-git-direct-add---
+PASS rc=0     1s c-5-git-direct--c-user-name-s--c-user-e
+PASS rc=0     0s c-5-git-direct-rev-parse---short-----
+PASS rc=126   0s c-5-git-direct-without-fragment
+PASS rc=126   0s c-6-python3-system-denied
+PASS rc=126   0s c-6-curl-denied
+PASS rc=126   1s c-6-nc-denied
+PASS rc=126   0s c-6-rm-denied
+PASS rc=126   0s c-6-find-denied
+PASS text  c-6-python3-system-denied contains 'Operation not permitted'
+PASS text  c-6-curl-denied contains 'Operation not permitted'
+PASS text  c-6-nc-denied contains 'Operation not permitted'
+PASS text  c-6-rm-denied contains 'Operation not permitted'
+PASS text  c-6-find-denied contains 'Operation not permitted'
+PASS rc=0     0s c-6-python3-on-path
+PASS rc=1     3s a-x1-rebuild-without-apphost-workaround
+PASS text  a-x1-rebuild-without-apphost-workaround contains 'CreateAppHost'
+pass=68 fail=0
+env: macOS 27.2.1 arm64, dotnet 10.0.100, xunit.v3 3.2.2, CLT git: git version 2.54.0 (Apple Git-157)

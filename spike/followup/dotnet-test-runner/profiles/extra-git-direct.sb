@@ -1,0 +1,7 @@
+;; Task 1.6 (c), option 2: the real git binary of the Command Line Tools, started by its full path (no shim, no xcrun, no DEVELOPER_DIR).
+;; This REPLACES the /usr/bin/git literal of extra-builder-execlist.sb in a profile (the shim is then not needed); the launcher must put this directory on PATH
+;; or the worker must call the full path. On a machine with only Xcode, the binary is under /Applications/Xcode.app/Contents/Developer/usr/bin/git (not measured).
+(allow process-exec (literal "/Library/Developer/CommandLineTools/usr/bin/git"))
+(allow file-read* (literal "/Library/Developer/CommandLineTools/usr/bin/git") (subpath "/Library/Developer/CommandLineTools/usr/share/git-core") (subpath "/Library/Developer/CommandLineTools/usr/libexec/git-core"))
+(allow file-read-metadata (subpath "/Library/Developer/CommandLineTools"))
+(allow file-read-metadata (literal "/etc") (literal "/private/etc/gitconfig"))

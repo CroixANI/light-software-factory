@@ -1,0 +1,11 @@
+<step>/repo/shapes/Gen/Gen.cs(19,53): warning RS2008: Enable analyzer release tracking for the analyzer project containing rule 'SPK001' (https://github.com/dotnet/roslyn-analyzers/blob/main/src/Microsoft.CodeAnalysis.An
+  Gen -> <step>/repo/shapes/Gen/bin/Debug/netstandard2.0/Gen.dll
+  Shapes.Tests -> <step>/repo/shapes/Shapes.Tests/bin/Debug/net10.0/Shapes.Tests.dll
+
+Build succeeded.
+
+<step>/repo/shapes/Gen/Gen.cs(19,53): warning RS2008: Enable analyzer release tracking for the analyzer project containing rule 'SPK001' (https://github.com/dotnet/roslyn-analyzers/blob/main/src/Microsoft.CodeAnalysis.An
+    1 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.71

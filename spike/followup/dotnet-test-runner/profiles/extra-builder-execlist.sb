@@ -1,0 +1,4 @@
+;; Task 1.6 (c): the builder exec rule extended by exactly: cat ls head tail grep sort git (seven literals). Appended after builder.sb by launcher.sh --extra.
+;; macOS 27 paths: cat and ls are in /bin, head tail grep sort in /usr/bin. /usr/bin/git is Apple's shim, not a git binary: on its own it only gets as far as
+;; xcode-select/xcrun. What git then needs is a separate fragment (extra-git-shim.sb or extra-git-direct.sb): see the findings.
+(allow process-exec (literal "/bin/cat") (literal "/bin/ls") (literal "/usr/bin/head") (literal "/usr/bin/tail") (literal "/usr/bin/grep") (literal "/usr/bin/sort") (literal "/usr/bin/git"))

@@ -1,0 +1,14 @@
+xUnit.net v3 In-Process Runner v3.2.2+728c1dce01 (64-bit .NET 10.0.0)
+[37m  Discovering: Single.Tests
+[0m[37m  Discovered:  Single.Tests
+[0m[37m  Starting:    Single.Tests
+[0m[91m    CalcTests.FailsOnDemand [FAIL]
+[0m[37m      requested
+[0m[90m      Stack Trace:
+[0m[37m        single/Single.Tests/CalcTests.cs(8,0): at CalcTests.FailsOnDemand()
+[0m[37m           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[0m[37m           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[0m[37m  Finished:    Single.Tests (ID = 'f05229b7a99b3711dd16a8ce746959be2b6e9871154b7b3b782e18f3de700257')
+[0m[37m=== TEST EXECUTION SUMMARY ===
+[0m[37m   Single.Tests  Total: 4, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 0.090s
+[0m[0m

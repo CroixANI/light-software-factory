@@ -1,0 +1,1 @@
+    [Fact] public void FailsOnDemand() { if (System.Environment.GetEnvironmentVariable("SPK_FAIL") == "1") Assert.Fail("requested"); }

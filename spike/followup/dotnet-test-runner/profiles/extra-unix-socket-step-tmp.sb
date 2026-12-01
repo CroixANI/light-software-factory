@@ -1,0 +1,5 @@
+;; Task 1.6 (a), extra measurement (candidate, not a rule the owner listed): `dotnet test` in Microsoft.Testing.Platform mode talks to the test app over a
+;; named pipe, which on macOS is a Unix-domain socket in TMPDIR. Allow bind/connect only for sockets under the Step's own tmp/. No TCP, no loopback.
+(allow network-bind (local unix-socket (subpath (string-append (param "STEP") "/tmp"))))
+(allow network-inbound (local unix-socket (subpath (string-append (param "STEP") "/tmp"))))
+(allow network-outbound (remote unix-socket (subpath (string-append (param "STEP") "/tmp"))))

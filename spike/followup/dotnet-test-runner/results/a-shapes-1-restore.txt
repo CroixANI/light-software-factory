@@ -1,0 +1,4 @@
+  Determining projects to restore...
+CSSM_ModuleLoad(): One or more parameters passed to a function were not valid.
+  Restored <step>/repo/shapes/Gen/Gen.csproj (in 108 ms).
+  Restored <step>/repo/shapes/Shapes.Tests/Shapes.Tests.csproj (in 108 ms).

@@ -1,0 +1,7 @@
+;; Task 1.6 (c), option 1: git through Apple's shim /usr/bin/git. The Step's environment must carry DEVELOPER_DIR=/Library/Developer/CommandLineTools (the shim
+;; otherwise reads /var/select/developer_dir, which was absent on the measured machine and is not readable in the profile).
+;; The shim needs the WHOLE developer directory readable (xcrun and the SDK lookup are resolved inside it; narrower sets failed: see findings), and the real git exec.
+(allow file-read* (subpath "/Library/Developer/CommandLineTools"))
+(allow process-exec (literal "/Library/Developer/CommandLineTools/usr/bin/git"))
+;; git stats the system config path before reading it; /etc is a symlink to /private/etc and the missing file must answer ENOENT, not EPERM
+(allow file-read-metadata (literal "/etc") (literal "/private/etc/gitconfig"))
