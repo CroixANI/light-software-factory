@@ -1,7 +1,7 @@
 // Spike followup 1.3 throwaway: shared parts of the scripted mock models (scenario file, request log, optional private dump).
 // Scenario file = JSON array of turns, one per MAIN model request, in order; after the last turn every request gets a plain text "mock-done".
 //   {"text":"..."}                          a text turn
-//   {"shell":"echo hi"}                     a tool call that runs this command in the CLI's own shell tool (claude: Bash, codex: shell)
+//   {"shell":"echo hi"}                     a tool call that runs this command in the CLI's own shell tool (claude: Bash; codex: the tool the request offers, `exec` in 0.171.0)
 //   {"shell":"id","expect":"uid="}          same, and the tool-result text in the NEXT request is checked for this substring; only a boolean goes to the log (`expect_ok`), never the text.
 //                                           (The echoed command is not searched: it is part of the history, so a command whose output equals its text proves nothing.)
 //   {"call":{"name":"..","args":{..}}}      a raw tool call (name and args exactly as the API shape wants them)
@@ -18,7 +18,7 @@ import http from 'node:http';
 export function parseArgs(argv) {
   const port = Number(argv[2]); const spec = argv[3] || 'status:500';
   if (!Number.isInteger(port) || port < 1 || port > 65535) { console.error('usage: node <mock>.mjs <port> <scenario.json | status:<http code>>'); process.exit(2); }
-  const fixedStatus = spec.startsWith('status:') ? Number(spec.slice(7)) : null;
+  const fixedStatus = /^status:\d{3}$/.test(spec) ? Number(spec.slice(7)) : null;
   const turns = fixedStatus ? null : JSON.parse(fs.readFileSync(spec, 'utf8'));
   return { port, spec, fixedStatus, turns };
 }

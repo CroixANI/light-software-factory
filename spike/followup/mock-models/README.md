@@ -26,8 +26,9 @@ optional "delay_ms":N on any turn
 `expect` is checked against the **tool-result text of the next request only** (not the echoed command, which sits in the history too); only the boolean `expect_ok` is logged.
 
 ## Log (stdout of the mock)
-One JSON line per request: `n`, `method`, `path` (no query), `bytes`, `auth` (the **scheme** of the credential header: `bearer`, `x-api-key` or `none`; never its value), a few shape fields (`model`, `stream`, counts, `last_result_bytes`), `turn`, `reply`. Proxy `CONNECT`s are answered `200` and dropped after 3 s (the mock doubles as a gateway port) and logged as `{"ev":"connect","target":"host:port"}`. **Never bodies, never other headers.**
+One JSON line per request: `n`, `method`, `path` (no query), `bytes`, `auth` (the **scheme** of the credential header: `bearer`, `basic`, `x-api-key`, `other` or `none`; never its value), a few shape fields (`model`, `stream`, counts, `last_result_bytes`), `turn`, `reply`. Proxy `CONNECT`s are answered `200` and dropped after 3 s (the mock doubles as a gateway port) and logged as `{"ev":"connect","target":"host:port"}`. **Never bodies, never other headers.**
 `MOCK_DUMP=<dir>` writes request body *n* to `<dir>/req-<n>.bin` (mode 0600; `run-mock.sh --dump DIR` gives each run its own `DIR/<run id>/`). The directory must be private and **outside the repository**: bodies hold the prompt and what the tool shell printed. `run-mock.sh --dump DIR` refuses a directory inside the repository.
+The CLIs' own session files (codex rollout, claude transcript) under `<step>/home` also hold request content: they live in git-ignored `spike/work/` and are removed at the end of a run, except with `--keep` or after a kill -9.
 
 ## Run
 ```bash

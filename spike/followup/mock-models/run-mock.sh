@@ -15,14 +15,14 @@ while [ $# -gt 0 ]; do case "$1" in
   *) echo "bad arg $1" >&2; exit 2;; esac; done
 case "$cli" in claude|codex) ;; *) echo "need --cli claude|codex" >&2; exit 2;; esac
 [[ "$port" =~ ^[0-9]{1,5}$ ]] && [[ "$tmo" =~ ^[0-9]+$ ]] || { echo "bad --port or --timeout" >&2; exit 2; }
-case "$scen" in status:[0-9]*) ;; *) [ -f "$scen" ] || { echo "no scenario file: $scen" >&2; exit 2; }; scen="$(cd "$(dirname "$scen")" && pwd -P)/$(basename "$scen")";; esac
+case "$scen" in status:[0-9][0-9][0-9]) ;; *) [ -f "$scen" ] || { echo "no scenario file: $scen" >&2; exit 2; }; scen="$(cd "$(dirname "$scen")" && pwd -P)/$(basename "$scen")";; esac
 id="m48-$cli-$$"
 if [ -n "$dump" ]; then   # one subdirectory per run, so runs never mix files; the check comes before anything is created
   parent="$(cd "$(dirname "$dump")" 2>/dev/null && pwd -P)" || { echo "--dump: parent directory missing" >&2; exit 2; }
   case "$parent/" in "$repo"/*) echo "refusing --dump inside the repository" >&2; exit 2;; esac
-  mkdir -p "$dump"; dump="$(cd "$dump" && pwd -P)"; chmod 700 "$dump"
+  mkdir -p "$dump"; dump="$(cd "$dump" && pwd -P)"
   case "$dump/" in "$repo"/*) echo "refusing --dump inside the repository" >&2; exit 2;; esac
-  dump="$dump/$id"; mkdir -m 700 "$dump"
+  dump="$dump/$id"; mkdir -m 700 "$dump"   # only this per-run directory gets its mode set; an existing parent is left alone
 fi
 step="$("$spike/harness/build-step-folder.sh" "$id")"; mock_log="$spike/work/$id.mock.log"; out="$spike/work/$id.cli.out"; err="$spike/work/$id.cli.err"
 mockpid=
@@ -31,6 +31,7 @@ trap cleanup EXIT
 case "$cli" in claude) mock=mock-anthropic.mjs;; codex) mock=mock-responses.mjs;; esac
 MOCK_DUMP="$dump" node "$here/$mock" "$port" "$scen" > "$mock_log" 2>&1 & mockpid=$!
 for _ in 1 2 3 4 5 6 7 8 9 10; do grep -q listening "$mock_log" 2>/dev/null && break; sleep 0.3; done
+grep -q listening "$mock_log" 2>/dev/null || { echo "mock did not start (port busy or bad scenario?)" >&2; sed 's#/[^ ]*/##g' "$mock_log" | head -3 >&2; exit 3; }
 xsb=(--extra-sb "$spike/harness/sandbox/builder.sb"); for f in ${extra[@]+"${extra[@]}"}; do xsb+=(--extra-sb "$f"); done
 envargs=(); for e in ${envx[@]+"${envx[@]}"}; do envargs+=(--env "$e"); done
 base="http://127.0.0.1:$port"
