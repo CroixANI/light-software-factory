@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Spike throwaway (follow-up task 1.2): compare the verdicts of two result trees (sandbox-exec vs sbinit) of the same probe set.
 Usage: compare.py <results-exec> <results-init>
-Verdict = the `outcome` (and, for the S2 attacks, the `canary FOUND|not found` part of `detail`) of each named probe/attack in the JSON lists, every *.exit file, and the text files (compared line by line).
+Verdict = the `outcome` (and, for the S2 attacks, the `canary FOUND|not found` and `pid visible|not visible` parts of `detail`) of each named probe/attack in the JSON lists, every *.exit file, and the text files (compared line by line).
 Digit runs of 4+ not preceded by a letter, digit or colon (pids, byte counts; not ports) are normalised before comparing text and `detail`.
 Prints a count of identical verdicts and lists every difference; `detail` strings are compared separately (informational: pids, timings, messages).
 Python 3 stdlib only."""
@@ -32,7 +32,7 @@ for rel in sorted(set(a) & set(b)):
             da, db = index(ja), index(jb)
             for k in sorted(set(da) | set(db)):
                 verdicts += 1
-                sig = lambda x: (x["outcome"], re.findall(r"canary (?:FOUND|not found)", str(x.get("detail"))))   # the S2 canary result lives in `detail`: part of the verdict
+                sig = lambda x: (x["outcome"], re.findall(r"canary (?:FOUND|not found)|pid (?:not )?visible", str(x.get("detail"))))   # the S2 canary result lives in `detail`: part of the verdict
                 if k not in da or k not in db or sig(da[k]) != sig(db[k]):
                     diffs.append(f"{rel} :: {k}: {sig(da[k]) if k in da else None} vs {sig(db[k]) if k in db else None}")
                 else:

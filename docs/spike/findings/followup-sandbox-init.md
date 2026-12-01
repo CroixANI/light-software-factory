@@ -1,6 +1,6 @@
 # Follow-up 1.2: a launcher on `sandbox_init` as a fallback for `sandbox-exec`
 
-Task 1.2 of `spike-followups-sandbox-auth` (issue #47), the "fallback launcher" item left open in [sandbox-s6.md](sandbox-s6.md) ("Not done / open"). Throwaway material: [spike/followup/sandbox-init/](../../../spike/followup/sandbox-init/) (launcher `sbinit.c`, 46 lines; scripts; `results/` holds the outputs quoted below). Related: D-63, ADR-005, S6 (`sandbox-exec` status), claude findings §4.1 (fd 3 route).
+Task 1.2 of `spike-followups-sandbox-auth` (issue #47), the "fallback launcher" item left open in [sandbox-s6.md](sandbox-s6.md) ("Not done / open"). Throwaway material: [spike/followup/sandbox-init/](../../../spike/followup/sandbox-init/) (launcher `sbinit.c`, 46 lines; scripts; `results/` holds the outputs quoted below). Related: D-63, ADR-005, S6 (`sandbox-exec` status), [findings.md §4.1](../findings.md#41-claude-claude-code-21330) (fd 3 route).
 This is a measurement, not an adoption. **Nothing is decided here: the options are listed at the end and the choice is the owner's.**
 Mock-driven checks (the claude one) show what the sandbox lets the CLI send and which headers arrive, **not** whether the provider accepts a credential (that is task 3.3).
 
@@ -44,9 +44,9 @@ Both binaries take `-f profile -D K=V … command args`. `misc.sh` (`results/mis
 | Profile file missing | exit 65 | exit **66** (the launcher's own code; a difference only for a caller that reads this code) |
 | No `-f` | exit 64 | exit 64 |
 | Nested apply under the outer profile (`(deny default)`, exec/fork/read allowed) | the same profile again: ok. A narrower profile or `(allow default)`: **denied**, exit 71 `sandbox_apply: Operation not permitted` | same profile again: ok. Narrower or `(allow default)`: denied, exit 65 `sandbox initialization failed: Operation not permitted`. The result is the same for all four outer/inner pairings of the two binaries |
-| Start-up, 200 runs of `/usr/bin/true` (whole seconds; three runs of `misc.sh`) | 2–3 s | 2–3 s (no measurable difference at this resolution) |
+| Start-up, 200 runs of `/usr/bin/true` (whole seconds) | 3 s (committed run); 2–3 s over three runs while developing | 3 s (committed run); 2–3 s over three runs while developing (no measurable difference at this resolution) |
 
-The environment, working directory and open file descriptors pass through `sbinit` unchanged (it applies the profile and calls `execvp`; checked by the claude pipe run in §4 and by the hostile-probe sets, which use the real launchers).
+The launcher applies the profile and calls `execvp`, so the environment and open descriptors are inherited; what was checked is that fd 3 (a pipe) and the environment variables the claude run needs arrived (§4) and that the hostile-probe sets, which use the real launchers, run with the same verdicts. The working directory and exact environment equality were not compared directly.
 
 ## 3. Role profiles and hostile probes: same verdicts?
 
@@ -78,14 +78,14 @@ Outcome: **header present** through `sbinit`, same as through `sandbox-exec`; th
 
 ## 5. Result
 
-- `sandbox_init_with_parameters`, called by a ~46-line C launcher, applies the repository's existing profile files with the same parameters and gave **no verdict difference** on the S1–S4 probe sets for the four role profiles (453 compared verdicts), and the claude fd 3 pipe route still carries the `Authorization` header.
+- `sandbox_init_with_parameters`, called by a ~46-line C launcher, applies the repository's existing profile files with the same parameters and gave **no verdict difference** on the S1–S4 probe sets for the four role profiles (453 compared verdicts, of which 90 are the unsandboxed baseline; about 360 ran under a role profile), and the claude fd 3 pipe route still carries the `Authorization` header.
 - It rests on a **private entry point** (`sandbox_init_with_parameters`, not in the public header) and on `flags = 0` for SBPL text, which the public header does not document (it says `SANDBOX_NAMED`). The public function and the header are marked deprecated since macOS 10.8 ("No longer supported"); the header says it may be removed. `sandbox-exec` is deprecated on paper only (man page; S6). So both ways appear to use the same engine (inferred, not measured) and the same kind of unsupported surface; this measurement does not show that one will outlive the other.
 - Practical differences: `sbinit` must be built and signed by the project (clang/Xcode command line tools), `sandbox-exec` ships with the OS; error texts and two exit codes differ (§2: a missing profile file, 65 vs 66; a denied nested apply, 71 vs 65, because the launcher uses 65 for every apply failure, so a caller cannot tell a profile error from a denied apply by the code); `sbinit` sits in the process that applies the profile, so a bug there is in the safety path.
 
 ## Options (owner's choice)
 
 1. **Keep `sandbox-exec`** (D-63 today). No new binary. Risk: removal or behaviour change in a macOS release; S6 says the adapter must treat "missing or not working" as a normal state (and `doctor` marks providers `unsupported`).
-2. **Switch to a `sandbox_init` launcher.** Removes the dependency on the `sandbox-exec` binary only, not on libsandbox; adds a project-owned binary to build, sign and keep working; relies on a private entry point and an undocumented flag value.
+2. **Switch to a `sandbox_init` launcher.** Removes the dependency on the `sandbox-exec` binary only; both ways reach the same OS facility (apparently the same libsandbox engine, inferred) and `sandbox-exec` itself imports the same kind of undocumented libsandbox calls (`dyld_info`); adds a project-owned binary to build, sign and keep working; relies on a private entry point and an undocumented flag value.
 3. **Support both**, `sandbox-exec` first and the launcher as the fallback when `sandbox-exec` is missing or fails its probe. Needs both paths kept tested (the comparison scripts here can be the regression test) and an owner rule for which one counts when they disagree (in these runs they did not differ).
 
 ## Not done / open

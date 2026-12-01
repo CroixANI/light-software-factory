@@ -5,7 +5,7 @@ Throwaway measurement of a fallback for the deprecated `/usr/bin/sandbox-exec`. 
 | File | What it is |
 |---|---|
 | `sbinit.c` (46 lines), `build.sh` | The launcher. Same command line as `sandbox-exec` (`-f profile`, `-D K=V`, command), so an existing launcher only swaps the binary name. Builds into the git-ignored `spike/work/sandbox-init/`. |
-| `run-sets.sh exec\|init s12\|s34` | Runs the archived S1-S2 / S3-S4 hostile-probe sets (all four role profiles) through either binary. Copies the originals into `spike/work/`, the originals and their results are not touched. |
+| `run-sets.sh exec\|init s12\|s34` | Runs the archived S1-S2 / S3-S4 hostile-probe sets (S1-S2: reviewer-readonly and builder; S3-S4: those two plus check-step and restore) through either binary. Copies the originals into `spike/work/`, the originals and their results are not touched. |
 | `compare.py` | Compares the verdicts of two result trees. |
 | `claude-fd3.sh`, `auth-mock.mjs` | The claude fd 3 route with a dummy token on a pipe, against a mock that logs only whether an `Authorization` header arrived. |
 | `api-probe.c`, `misc.sh` | Which libsandbox entry points accept what; error codes, nesting, start-up cost, signing. |
