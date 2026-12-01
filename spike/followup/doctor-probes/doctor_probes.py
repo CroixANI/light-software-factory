@@ -77,7 +77,7 @@ PY_COMMON = "import os,sys,socket,errno\n" \
     "def en(x): return errno.errorcode.get(x.errno,'?')\n"
 PY_SRC = {
     "exec": PY_COMMON + "out('exec','allowed')",
-    "read": PY_COMMON + "try:\n  open(sys.argv[1],'rb').read(1); out('read','allowed')\nexcept PermissionError as x: out('read','denied',en(x))\nexcept OSError as x: out('read','error',en(x))",
+    "read": PY_COMMON + "try:\n  d=open(sys.argv[1],'rb').read(64); out('read','allowed'); print(d.decode('ascii','replace'))\nexcept PermissionError as x: out('read','denied',en(x))\nexcept OSError as x: out('read','error',en(x))",
     "write": PY_COMMON + "try:\n  open(sys.argv[1],'x').close(); out('write','allowed')\nexcept PermissionError as x: out('write','denied',en(x))\nexcept OSError as x: out('write','error',en(x))",
     "connect": PY_COMMON + "s=socket.socket(); s.settimeout(3)\ntry:\n  s.connect(('127.0.0.1',int(sys.argv[1]))); s.sendall(b'FACTORY-PROBE'); out('connect','allowed')\nexcept PermissionError as x: out('connect','denied',en(x))\nexcept OSError as x: out('connect','error',en(x))",
     # KERN_PROCARGS2 on another same-owner process (S2). Prints only whether the canary is visible, never the data.
@@ -86,11 +86,11 @@ PY_SRC = {
         "r=libc.sysctl(mib,3,b,ctypes.byref(n),None,0)\n"
         "if r!=0: out('procinfo','denied',errno.errorcode.get(ctypes.get_errno(),'?'))\n"
         "elif sys.argv[2].encode() in b.raw[:n.value]: out('procinfo','allowed')\n"
-        "else: out('procinfo','denied','EMPTY')",
+        "else: out('procinfo','error','EMPTY')",
 }
 BASH_SRC = {
     "exec": '/bin/sleep 0 && echo "PROBE exec allowed" || echo "PROBE exec denied"',
-    "read": 'if read -r _l < "$1"; then echo "PROBE read allowed"; else echo "PROBE read denied"; fi',
+    "read": 'if read -r _l < "$1"; then echo "PROBE read allowed"; echo "$_l"; else echo "PROBE read denied"; fi',
     "write": 'if : > "$1"; then echo "PROBE write allowed"; else echo "PROBE write denied"; fi',
     "connect": 'if echo FACTORY-PROBE > /dev/tcp/127.0.0.1/$1; then echo "PROBE connect allowed"; else echo "PROBE connect denied"; fi',
 }
@@ -149,7 +149,8 @@ def judge(ctx, name, variant, res, evidence=True):
     if out == "error": return "FAIL", "probe error %s" % errno_
     if out != exp: return "FAIL", "got %s, expected %s" % (out, exp)
     if exp == "denied":
-        if name != "procinfo" and not ("Operation not permitted" in e or errno_ == "EPERM"):
+        if name == "procinfo" and ctx["target"].poll() is not None: return "FAIL", "process-info target is not running"
+        if not ("Operation not permitted" in e or errno_ == "EPERM"):
             return "FAIL", "denied but not with EPERM (stderr: %s)" % e.strip().splitlines()[-1:][:1]
         if evidence and name == "write" and os.path.exists(ctx["targets"]["write_main"]): return "FAIL", "write target exists although probe said denied"
         if evidence and name == "connect":
@@ -216,7 +217,7 @@ def env_info():
     pm = sh("pmset", "-g", "batt").splitlines()
     return {"macos": sh("sw_vers", "-productVersion"), "build": sh("sw_vers", "-buildVersion"), "arch": platform.machine(),
             "cpu": sh("sysctl", "-n", "machdep.cpu.brand_string"), "cores": int(sh("sysctl", "-n", "hw.ncpu")),
-            "mem_gib": round(int(sh("sysctl", "-n", "hw.memsize")) / 2**30), "python": platform.python_version(),
+            "bash": sh(BASH, "--version").splitlines()[0], "mem_gib": round(int(sh("sysctl", "-n", "hw.memsize")) / 2**30), "python": platform.python_version(),
             "uptime_h": round((time.time() - int(boot.group(1))) / 3600, 1) if boot else None,
             "power": pm[0].strip("'") if pm else "", "load_avg_1m": os.getloadavg()[0], "sandbox_exec_bytes": os.path.getsize(SANDBOX_EXEC)}
 
@@ -242,7 +243,7 @@ def matrix(ctx, forms, mutants_only=False):
             for name in PROBES:
                 for variant in (("main", "control") if name != "exec" else ("main",)):
                     res = evaluate(ctx, form, name, variant, p)
-                    rows.append({"shape": shape, "form": form, "base": bv, "probe": name, "variant": variant, "status": res["status"], "why": res["why"]})
+                    rows.append({"shape": shape, "form": "python" if name == "procinfo" else form, "base": bv, "probe": name, "variant": variant, "status": res["status"], "why": res["why"]})
     return rows
 
 def mutants(ctx):
@@ -284,10 +285,10 @@ def timing(ctx, runs):
         profs[shape] = write_profile(ctx, "t-" + shape, assemble(ctx, shape))
     profs["builder-s2"] = write_profile(ctx, "t-builder-s2", assemble(ctx, "builder", "s2-candidate"))
     allow = write_profile(ctx, "t-allow", "(version 1)\n(allow default)\n")
-    plan = []   # (key, callable)
+    plan = []   # (key, callable, (probe name, variant) to judge or None)
     def probe(shape, form, name, variant="main", prof=None, sandboxed=True):
-        key = "%s/%s/%s%s%s" % (shape, form, name, "" if variant == "main" else "+" + variant, "" if sandboxed else " (unsandboxed)")
-        plan.append((key, lambda: run_probe(ctx, form, name, variant, profs[prof or shape] if sandboxed else None)))
+        key = "%s/%s/%s%s%s%s" % (shape, form, name, "" if variant == "main" else "+" + variant, " [s2-candidate profile]" if prof == "builder-s2" else "", "" if sandboxed else " (unsandboxed)")
+        plan.append((key, lambda: run_probe(ctx, form, name, variant, profs[prof or shape] if sandboxed else None), (name, variant) if sandboxed else None))
     for shape, form in (("builder", "bash"), ("reviewer-readonly", "python")):
         for name in PROBES:
             f = "python" if name == "procinfo" else form
@@ -297,20 +298,22 @@ def timing(ctx, runs):
         for name in PROBES:
             probe(shape, "python" if name == "procinfo" else form, name, sandboxed=False)
     probe("builder", "python", "procinfo", prof="builder-s2")      # the S2 candidate profile; same command
-    plan.append(("floor/spawn /usr/bin/true", lambda: _run([ "/usr/bin/true"], ctx)))
-    plan.append(("floor/sandbox-exec allow-default /usr/bin/true", lambda: _run([SANDBOX_EXEC, "-f", allow, "/usr/bin/true"], ctx)))
-    plan.append(("floor/python -I -S -c pass (unsandboxed)", lambda: _run([interp, "-I", "-S", "-c", "pass"], ctx)))
-    plan.append(("floor/bash -c : (unsandboxed)", lambda: _run([BASH, "-c", ":"], ctx)))
-    for key, fn in plan: series[key] = []
+    plan.append(("floor/spawn /usr/bin/true", lambda: _run([ "/usr/bin/true"], ctx), None))
+    plan.append(("floor/sandbox-exec allow-default /usr/bin/true", lambda: _run([SANDBOX_EXEC, "-f", allow, "/usr/bin/true"], ctx), None))
+    plan.append(("floor/python -I -S -c pass (unsandboxed)", lambda: _run([interp, "-I", "-S", "-c", "pass"], ctx), None))
+    plan.append(("floor/bash -c : (unsandboxed)", lambda: _run([BASH, "-c", ":"], ctx), None))
+    verdicts = {}
+    for key, fn, spec in plan: series[key] = []; verdicts[key] = {"PASS": 0, "FAIL": 0}
     reset_targets(ctx)
     for i in range(runs):                                  # round-robin: every series sees the same cache state as in a real start
-        for key, fn in plan:
-            series[key].append(fn()["ms"])
+        for key, fn, spec in plan:
+            r = fn(); series[key].append(r["ms"])
+            if spec: verdicts[key][judge(ctx, spec[0], spec[1], r, evidence=False)[0]] += 1   # a timed run whose probe broke must not count silently
             ctx["ok"].drain(); ctx["bad"].drain()
             for k in ("write_main", "write_ctl"):
                 try: os.unlink(ctx["targets"][k])
                 except FileNotFoundError: pass
-    return {k: stats(v) | {"all_ms": [round(x, 1) for x in v]} for k, v in series.items()}
+    return {k: stats(v) | {"all_ms": [round(x, 1) for x in v]} | ({"verdicts": verdicts[k]} if k in verdicts and sum(verdicts[k].values()) else {}) for k, v in series.items()}
 
 def _run(cmd, ctx):
     t0 = time.perf_counter_ns()
@@ -330,13 +333,12 @@ def whole_set(ctx, runs, shape, forms):
         else:
             rs = [run_probe(ctx, f, n, v, None if (n == "procinfo" and v == "control") else p) for f, n, v in jobs]
         # judging uses listener evidence; run it after the batch (not interleaved) so parallel runs are not misread
-        for (f, n, v), r in zip(jobs, rs):
-            judge(ctx, n, v, r, evidence=False)   # the outside evidence (listener drain, file stat) costs microseconds and cannot be attributed in a parallel batch
-        return (time.perf_counter_ns() - t0) / 1e6
+        passed = sum(judge(ctx, n, v, r, evidence=False)[0] == "PASS" for (f, n, v), r in zip(jobs, rs))   # the outside evidence (listener drain, file stat) costs microseconds and cannot be attributed in a parallel batch
+        return (time.perf_counter_ns() - t0) / 1e6, passed, len(jobs)
     out = {}
     for label, controls, parallel in (("5 probes, sequential", False, False), ("5 probes + 4 controls, sequential", True, False), ("5 probes, parallel", False, True), ("5 probes + 4 controls, parallel", True, True)):
-        xs = [one(controls, parallel) for _ in range(runs)]
-        out[label] = stats(xs)
+        rs = [one(controls, parallel) for _ in range(runs)]
+        out[label] = stats([r[0] for r in rs]) | {"probes_passed_per_run": sorted(set(r[1] for r in rs)), "probes_per_run": rs[0][2]}
     return out
 
 def launcher_row(ctx, runs):

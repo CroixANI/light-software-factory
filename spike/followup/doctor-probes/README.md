@@ -8,7 +8,7 @@ python3 spike/followup/doctor-probes/doctor_probes.py --runs 30 --tag loaded --l
 python3 spike/followup/doctor-probes/report.py run-1                                  # markdown tables from results/<tag>.json
 ```
 
-- `doctor_probes.py`: builds the profile exactly as `spike/harness/sandbox/run-sandboxed.sh` does (checked: byte-identical, phase 0), then runs the
+- `doctor_probes.py`: builds the profile exactly as `spike/harness/sandbox/run-sandboxed.sh` does (checked: identical up to leading and trailing whitespace, phase 0), then runs the
   five probes (allowed exec, denied read, denied write, denied connect, process info), their positive controls, the mutants (profiles that are wrong on
   purpose, to show each probe detects its defect) and the timing. `spike/harness/**` is read, never changed. The S2 candidate (two `process-info` lines of
   `base.sb`) is applied to a copy of the text at run time, not stored.
