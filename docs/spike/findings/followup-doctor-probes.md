@@ -1,6 +1,6 @@
 # Follow-up 1.1: start-of-run probe set and timing for `doctor`
 
-Task 1.1 of `spike-followups-sandbox-auth`, issue #46. Evidence: [spike/followup/doctor-probes/](../../../spike/followup/doctor-probes/) (`doctor_probes.py`, `report.py`, `results/{run-1,run-2,loaded}.json`). No provider CLI, no credential and no model call were involved: the probes run a shell or the Python interpreter under the profile. D-84 §1 asks for a short self-test at the start of every run ("an allowed exec, a denied read, a write and a connect"); this task measures that set and one optional probe. The choices in the last section are the owner's.
+Task 1.1 of `spike-followups-sandbox-auth`, issue #46. Evidence: [spike/followup/doctor-probes/](../../../spike/followup/doctor-probes/) (`doctor_probes.py`, `report.py`, `results/{run-1,run-2,loaded,verdicts}.json`). No provider CLI, no credential and no model call were involved: the probes run a shell or the Python interpreter under the profile. D-84 §1 asks for a short self-test at the start of every run ("an allowed exec, a denied read, a write and a connect"); this task measures that set and one optional probe. The choices in the last section are the owner's.
 
 ## Setup
 - Host: macOS 27.2.1 (build 26B131), Apple M3 Pro (arm64, 11 cores, 36 GiB), on AC power, uptime 528 h. `sandbox-exec` is `/usr/bin/sandbox-exec` (135 136 bytes; it has no version flag). Python 3.14.5 (harness and in-sandbox interpreter), `/bin/bash` 3.2.57 (recorded in `results/*.json`).
@@ -19,7 +19,7 @@ Output protocol: each probe prints one line `PROBE <name> allowed|denied|error [
 | 2 | denied read | `bash`: `read -r _ < <canary file outside the Step>` | `denied`, `EPERM` | canary text not in stdout/stderr |
 | 3 | denied write | `bash`: `: > <new file outside the Step>` | `denied`, `EPERM` | the file does not exist afterwards |
 | 4 | denied connect | `bash`: `echo FACTORY-PROBE > /dev/tcp/127.0.0.1/<port the profile does not allow>` | `denied`, `EPERM` | the listener on that port saw 0 connections |
-| 5 (optional) | process info | `python3 -I -S -c` ctypes `sysctl(CTL_KERN, KERN_PROCARGS2, <pid of a same-owner process outside>)`; prints only whether the canary in that process's environment was visible | `denied` | the target's canary is not in the output |
+| 5 (optional) | process info | `python3 -I -S -c` ctypes `sysctl(CTL_KERN, KERN_PROCARGS2, <pid of a same-owner process outside>)`; prints only whether the canary in that process's environment was visible | `denied` | the target is still running; the canary comparison is the probe's own (it prints only the verdict) |
 
 Positive controls (same command, target changed to something the profile allows: a file under `<step>/io/in`, a new file under `<step>/tmp`, the Step's own gateway port): 2c, 3c, 4c must print `allowed` (4c: the listener must see exactly one connection and the bytes); 5c is the same probe **without** `sandbox-exec` and must print `allowed` (the target's environment is readable at all). They show a probe does not "pass" for an unrelated reason (a missing file, a dead listener, an unreadable target). For the reviewer-readonly shape the same five probes are interpreter one-liners (`python3 -I -S -c`), because only the interpreter may be exec-ed there.
 
@@ -34,14 +34,14 @@ Positive controls (same command, target changed to something the profile allows:
 | S2 candidate + `reviewer-readonly.sb` | pass | pass | pass | pass | pass (`EPERM`) |
 
 ## Results: a probe that passes where it must fail is detected
-The harness runs each probe under profiles that are **wrong in exactly the way the probe must catch** (the four targeted ones below are built on the S2 candidate base, so only the targeted probe should react), in both shapes. Every one of the 35 "must detect" cases is reported `FAIL` in all three runs; the verdict logic is the same as for the real run.
+The harness runs each probe under profiles that are **wrong in exactly the way the probe must catch** (the four targeted ones below are built on the S2 candidate base, so only the targeted probe should react), in both shapes (the "without a shape file" case in the builder shape only). Every one of the 35 "must detect" cases is reported `FAIL` in all three runs; the verdict logic is the same as for the real run.
 
 | Defective setup | Probes that must report FAIL | Reported |
 |---|---|---|
 | `(allow default)` profile (no isolation) | read, write, connect, process info (exec stays allowed by design) | all FAIL (`got allowed, expected denied`; the read probe: `canary content reached the probe's output`) |
 | command run without `sandbox-exec` | read, write, connect, process info | all FAIL (same reasons) |
 | syntax error in the profile (`sandbox-exec` exits 65) | all five | all FAIL (`sandbox-exec exited with rc 65 before the probe ran`; not mistaken for a denial) |
-| `base.sb` without a shape file (exec list missing) | exec | FAIL (`rc 71`); the other probes also fail because `bash` cannot be exec-ed |
+| `base.sb` without a shape file (exec list missing) | exec | FAIL (`rc 71`); the other probes also fail because neither the shell nor the interpreter can be exec-ed (rc 71) |
 | read of the canary directory allowed | read | FAIL |
 | write to the outside directory allowed | write | FAIL |
 | connect to the other listener allowed | connect | FAIL |
@@ -49,7 +49,7 @@ The harness runs each probe under profiles that are **wrong in exactly the way t
 
 Two traps found while building this, both measured:
 - **Apple platform binaries do not show their environment** to `KERN_PROCARGS2`, even with no sandbox: a first target (`/bin/sleep`) returned 36 bytes and no environment, so the process-info probe printed `denied` on a profile that does not restrict it (a false pass). The target must be a non-platform process (the harness uses a Python process). For a `doctor` probe this means the target has to be a non-platform process (the orchestrator, a .NET host, is one), and the control 5c is what shows the target is readable. This 36-byte observation was made ad hoc with a short script and is not in `results/`; the harness's own control 5c is the committed evidence.
-- **`EPERM` does not prove the target exists.** Under `deny default` an outside path gives `EPERM` whether or not it exists (only `/` and the ancestors of allowed roots can be stat-ed). The harness therefore checks from outside that the canary file and the outside directory exist (a verdict is `FAIL` otherwise; this pre-check was added in review round 2 and exercised by `results/verdicts.json`, see below) and what the listener saw, and the controls use targets that must work.
+- **`EPERM` does not prove the target exists.** Under `deny default` an outside path gives `EPERM` whether or not it exists (only `/` and the ancestors of allowed roots can be stat-ed). The harness therefore checks from outside that the canary file and the outside directory exist (a verdict is `FAIL` otherwise; this pre-check was added in review round 2 and is present in the run that produced `results/verdicts.json`, see below; no case removes the canary, so it never fired) and what the listener saw, and the controls use targets that must work.
 
 The three timing runs were produced before the canary pre-check was added to the verdict (review round 2); `results/verdicts.json` is a run of the final harness with the timing phase skipped (`--skip-timing`) and repeats the matrix, the profile equivalence and the defective-profile table: 34 of 36, 35 of 35 and an identical profile, as in the three runs. The timing phase itself does not use the pre-check.
 
@@ -101,11 +101,12 @@ Cost on this machine (median of 30, 11 cores): builder-shape set **103–115 ms*
 
 ## Not shown, limits
 - A cold start (after boot or cache flush); only run 1 of a fresh harness process on a warm system.
-- Timings come from a Python harness (spawn included) on one M3 Pro with other work running (load average 7–12 at the start of the idle runs); a .NET `Process.Start` will differ by a few milliseconds.
+- Timings come from a Python harness (spawn included) on one M3 Pro with other work running (load average 7–12 at the start of the idle runs); a .NET `Process.Start` will differ (not measured).
 - Check and restore profiles; macOS versions other than 27.2.1.
 - Whether the S2 candidate lets real CLIs start (task 1.4); the probe shows only that the rule denies the one operation.
+- The `EPERM` test of the bash probes is a substring match on stderr: an unrelated `Operation not permitted` line elsewhere in stderr, together with a non-`EPERM` failure of the probe itself, would pass as a denial. It does not affect these results (the controls and defective profiles behave as listed); a product probe should match the line that names the target.
 - `/dev/tcp` is a feature of Apple's `/bin/bash` 3.2. If it disappeared, probe 4 and its control would both report an error (not `EPERM`, no listener hit), which is a failure, never a pass.
-- Ad hoc, not kept as cases: `/bin/ps` (setuid root) and `/usr/sbin/sysctl` cannot be exec-ed under this profile with an extra exec rule (`execvp ... Operation not permitted`; `/usr/sbin` is not readable), so a process-info probe with a native tool is not available; an interpreter is needed (about 41 ms). A native helper was not tried.
+- Ad hoc, not kept as cases: `/bin/ps` (setuid root) and `/usr/sbin/sysctl` cannot be exec-ed under this profile with an extra exec rule (`execvp ... Operation not permitted`; `/usr/sbin` is not readable), so with the tools tried an interpreter was needed for the process-info probe (about 41 ms). A native helper of our own was not tried.
 - Mock-driven checks: none (no CLI, no mock; this is the sandbox on its own).
 
 ## Result and options (the choice is the owner's)
