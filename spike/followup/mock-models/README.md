@@ -27,7 +27,7 @@ optional "delay_ms":N on any turn
 
 ## Log (stdout of the mock)
 One JSON line per request: `n`, `method`, `path` (no query), `bytes`, `auth` (the **scheme** of the credential header: `bearer`, `x-api-key` or `none`; never its value), a few shape fields (`model`, `stream`, counts, `last_result_bytes`), `turn`, `reply`. Proxy `CONNECT`s are answered `200` and dropped after 3 s (the mock doubles as a gateway port) and logged as `{"ev":"connect","target":"host:port"}`. **Never bodies, never other headers.**
-`MOCK_DUMP=<dir>` writes request body *n* to `<dir>/req-<n>.bin` (mode 0600). The directory must be private and **outside the repository**: bodies hold the prompt and what the tool shell printed. `run-mock.sh --dump DIR` refuses a directory inside the repository.
+`MOCK_DUMP=<dir>` writes request body *n* to `<dir>/req-<n>.bin` (mode 0600; `run-mock.sh --dump DIR` gives each run its own `DIR/<run id>/`). The directory must be private and **outside the repository**: bodies hold the prompt and what the tool shell printed. `run-mock.sh --dump DIR` refuses a directory inside the repository.
 
 ## Run
 ```bash

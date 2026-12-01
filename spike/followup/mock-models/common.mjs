@@ -10,7 +10,7 @@
 //   {"hang":true}                           the request is never answered (timeout class)
 //   optional "delay_ms":N on any turn       the reply starts after N ms
 // Env MOCK_DUMP=<dir>: request body n is written to <dir>/req-<n>.bin (mode 0600). The dir is a private scratch dir OUTSIDE the repository: bodies hold the prompt and anything the tool shell printed.
-// Log: one JSON line per request on stdout: n, method, path (no query), bytes, `auth` (only the SCHEME of the credential header: bearer / x-api-key / none; never its value), a few shape fields
+// Log: one JSON line per request on stdout: n, method, path (no query), bytes, `auth` (only the SCHEME of the credential header: bearer / basic / x-api-key / other / none; never its value), a few shape fields
 // (model, stream, counts, size of the last tool result), reply kind. Never bodies or other headers.
 import fs from 'node:fs';
 import http from 'node:http';
@@ -40,7 +40,8 @@ export function makeServer({ port, spec, fixedStatus, turns }, describe) {
       try { json = body.length ? JSON.parse(body.toString('utf8')) : null; } catch { /* not JSON */ }
       const d = describe({ req, url: u, json });   // {isMain, meta, resultText, side(res), reply(res, turn)}
       // Which credential scheme arrived, never its value: this is the only thing taken from the headers.
-      const auth = req.headers.authorization ? String(req.headers.authorization).split(' ')[0].toLowerCase() : req.headers['x-api-key'] ? 'x-api-key' : 'none';
+      const scheme = String(req.headers.authorization || '').split(' ')[0].toLowerCase();   // only a KNOWN scheme word is logged; a raw token without scheme would be its own first word
+      const auth = req.headers.authorization ? (['bearer', 'basic'].includes(scheme) ? scheme : 'other') : req.headers['x-api-key'] ? 'x-api-key' : 'none';
       const line = { n, method: req.method, path: u.pathname, bytes: body.length, auth, ...d.meta };
       if (!d.isMain) { console.log(JSON.stringify({ ...line, reply: 'side' })); return d.side(res); }
       if (pendingExpect !== null) { line.expect_ok = (d.resultText || '').includes(pendingExpect); pendingExpect = null; }   // looked up ONLY in the tool-result text, never in the echoed command

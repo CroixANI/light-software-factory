@@ -5,7 +5,7 @@
 # the mock's per-request log (no bodies, no headers), stops the mock. Nothing in the output is a credential.
 # Usage: run-mock.sh --cli claude|codex --scenario <file|status:N> [--port P] [--extra-sb F]... [--env K=V]... [--dump DIR] [--timeout S] [--keep] [--summary] [--prompt TEXT]
 #   --summary  print one content-free JSON line instead of the raw head of the outputs.
-#   --dump DIR  request bodies go to DIR (mode 0600), which must be OUTSIDE the repository.   --keep  leave the Step folder in place.
+#   --dump DIR  request bodies go to DIR/<run id>/ (files mode 0600), which must be OUTSIDE the repository.   --keep  leave the Step folder in place.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"; spike="$here/../.."; repo="$(cd "$spike/.." && pwd -P)"
 cli=; scen=; port=8941; extra=(); envx=(); dump=; tmo=60; keep=0; summary=0; prompt="Run the scripted command."
@@ -16,12 +16,15 @@ while [ $# -gt 0 ]; do case "$1" in
 case "$cli" in claude|codex) ;; *) echo "need --cli claude|codex" >&2; exit 2;; esac
 [[ "$port" =~ ^[0-9]{1,5}$ ]] && [[ "$tmo" =~ ^[0-9]+$ ]] || { echo "bad --port or --timeout" >&2; exit 2; }
 case "$scen" in status:[0-9]*) ;; *) [ -f "$scen" ] || { echo "no scenario file: $scen" >&2; exit 2; }; scen="$(cd "$(dirname "$scen")" && pwd -P)/$(basename "$scen")";; esac
-if [ -n "$dump" ]; then
-  dump="$(mkdir -p "$dump" && cd "$dump" && pwd -P)"
+id="m48-$cli-$$"
+if [ -n "$dump" ]; then   # one subdirectory per run, so runs never mix files; the check comes before anything is created
+  parent="$(cd "$(dirname "$dump")" 2>/dev/null && pwd -P)" || { echo "--dump: parent directory missing" >&2; exit 2; }
+  case "$parent/" in "$repo"/*) echo "refusing --dump inside the repository" >&2; exit 2;; esac
+  mkdir -p "$dump"; dump="$(cd "$dump" && pwd -P)"; chmod 700 "$dump"
   case "$dump/" in "$repo"/*) echo "refusing --dump inside the repository" >&2; exit 2;; esac
-  chmod 700 "$dump"
+  dump="$dump/$id"; mkdir -m 700 "$dump"
 fi
-id="m48-$cli-$$"; step="$("$spike/harness/build-step-folder.sh" "$id")"; mock_log="$spike/work/$id.mock.log"; out="$spike/work/$id.cli.out"; err="$spike/work/$id.cli.err"
+step="$("$spike/harness/build-step-folder.sh" "$id")"; mock_log="$spike/work/$id.mock.log"; out="$spike/work/$id.cli.out"; err="$spike/work/$id.cli.err"
 mockpid=
 cleanup() { [ -n "$mockpid" ] && { kill "$mockpid" 2>/dev/null; wait "$mockpid" 2>/dev/null; } || true; [ "$keep" = 1 ] || rm -rf "$step" "$mock_log" "$out" "$err" "$spike/work/$id.tok"; }
 trap cleanup EXIT
@@ -47,6 +50,6 @@ set +e
 ( cd "$step/repo" && echo "$prompt" | perl -e 'alarm shift; exec @ARGV' "$tmo" "${cmd[@]}" > "$out" 2> "$err" ); rc=$?
 set -e; sleep 0.3
 if [ "$summary" = 1 ]; then python3 -I "$here/summarize.py" "$cli" "$out" "$mock_log" "$rc"; exit 0; fi
-echo "cli=$cli rc=$rc"; echo "--- cli stdout (first 600 bytes, paths redacted)"; head -c 600 "$out" | sed "s#$step#<step>#g; s#$repo#<repo>#g; s#$HOME#<home>#g"; echo
+echo "cli=$cli rc=$rc"; echo "--- cli stdout (first 600 bytes; raw, for the terminal only: it can hold user names; do not paste into findings, use --summary)"; head -c 600 "$out" | sed "s#$step#<step>#g; s#$repo#<repo>#g; s#$HOME#<home>#g"; echo
 echo "--- cli stderr (first 300 bytes)"; head -c 300 "$err" | sed "s#$step#<step>#g; s#$repo#<repo>#g; s#$HOME#<home>#g"; echo
 echo "--- mock log"; sed "s#$spike/work#<work>#g" "$mock_log"
