@@ -9,7 +9,7 @@ This plan adds no requirements. Anything it finds that conflicts with a decision
 
 Find out, per provider CLI, whether it can run as a v1 worker: headless, as the owner's user, inside a true `(deny default)`
 Seatbelt profile, with a Keychain-free read-only credential, behind the per-Step gateway, with its own sandbox off (D-56, D-57, D-63).
-Each CLI ends the spike `supported` or `unsupported`. There is no third outcome and no fallback isolation mode (D-63).
+Each CLI ends the spike `supported` or `unsupported`, and there is no fallback isolation mode (D-63). Since D-78 §2 a `supported (conditional)` verdict is accepted as a status of the adapter: every condition becomes an adapter requirement or a `doctor` check, and a condition that cannot be met when the adapter is built makes the provider `unsupported`.
 
 Out of scope: orchestrator code, the board, the UI, GitHub integration. Spike code is throwaway and lives in `spike/`.
 
@@ -25,7 +25,7 @@ Out of scope: orchestrator code, the board, the UI, GitHub integration. Spike co
 
 ## Experiments per provider CLI
 
-Run every row for `claude -p`, `codex exec` and the Gemini CLI. Record the exact command line, flags, env vars and profile used.
+Run every row for `claude -p`, `codex exec` and the third provider CLI. This plan named the Gemini CLI; the spike tested Antigravity `agy`, which D-78 makes the third slot (provider id `antigravity`). Record the exact command line, flags, env vars and profile used.
 
 | # | Experiment | Pass when | Refs |
 |---|---|---|---|
@@ -34,9 +34,9 @@ Run every row for `claude -p`, `codex exec` and the Gemini CLI. Record the exact
 | E3 | **Mach-service allowlist.** Start from none; add only what the CLI, `dotnet` and `node` need; log each denial | The allowlist excludes launchd job submission, LaunchServices, Apple Events, Keychain and pasteboard; `mach-register`, `iokit-open`, `ipc-posix` stay denied unless proven needed | Q1, §5 layer 1 |
 | E4 | **Proxy compliance.** Block direct egress in the profile; allow only the Step's gateway port | All provider traffic goes through `HTTPS_PROXY`; the gateway log shows every host the CLI contacts | Q3, §5 layer 3 |
 | E5 | **Own sandbox off.** Find the flag/config that turns off the CLI's Seatbelt-based sandbox while keeping its tool allow/deny and approval flags | The CLI runs inside the outer profile without trying to nest a sandbox | Q3, ADR-004, ADR-005 §9 |
-| E6 | **Headless flags and typed output.** Prompt on stdin; model and effort flags (Gemini: effort `n/a`); the CLI's JSON output where it exists | The CLI writes a schema-valid `io/out/result.json`; its own JSON output parses; exit codes are recorded | §4 Fit table, ADR-004 |
+| E6 | **Headless flags and typed output.** Prompt on stdin; model and effort flags (`agy` takes `--effort low…max`, so effort is not `n/a`; D-78); the CLI's JSON output where it exists | The CLI writes a schema-valid `io/out/result.json`; its own JSON output parses; exit codes are recorded | §4 Fit table, ADR-004 |
 | E7 | **Usage reporting.** Read tokens and cost from the CLI output; look for remaining subscription quota | Each usage field is a value or `null` + reason; quota is a value or `not measured` | Q5, §10, D-66 |
-| E8 | **Instruction and settings files (B1).** With the planted files in `repo/` and in `home/`: which ones does the CLI read? Is there a flag to ignore project instruction/settings files? | A complete declared list per CLI (feeds the adapter's list and the protected paths); with the files excluded from the copy, the CLI reads none of them | Q3, B1, §5 step 2, rule 1 |
+| E8 | **Instruction and settings files (B1).** With the planted files in `repo/` and in `home/`: which ones does the CLI read? Is there a flag to ignore project instruction/settings files? | A complete declared list per CLI of every file it reads or executes, hooks and MCP configs included (feeds the adapter's list and the protected paths); with those files excluded at any depth and case-insensitively from the copy and from `home/`, and `home/` adapter-owned and otherwise empty, a control run with canaries in the declared locations shows that none reaches the model context and no hook or MCP server starts. An ignore flag is a second layer, never the control; the control is re-run when the pinned CLI version changes (D-79) | Q3, B1, §5 step 2, rule 1 |
 | E9 | **`needs_context` re-issue.** The worker ends with `status: needs_context`; the harness discards its edits and re-runs it with a larger manifest | The re-issued call completes with the new input; no state leaks from the first call except through `home/` (record what is there) | ADR-004, D-30 |
 | E10 | **No shell (`reviewer-readonly`).** `process-exec` limited to the CLI binary and its bundled read-only helpers | The CLI still produces its result without a shell | Q3, §5 presets |
 | E11 | **Kill and escape.** Worker tries `nohup`, `setsid`, double fork; then the harness kills: TERM to the group and tracked PIDs, KILL after 10 s, marker scan, close the gateway port | No marked process survives; any survivor has no network after the port closes | Q4, ADR-005 §7 |
@@ -61,13 +61,14 @@ Run with a fake CLI (a script) under the same profile; these are the seeds of th
 | `supported` | E1, E3, E4, E5, E6, E8, E10, E11 pass; E2, E7, E9, E12 recorded | Adapter can be written; the Mach allowlist and declared file list go into it |
 | `unsupported` | E1, E3, E4, E5 or E11 fails (credential needs Keychain, Mach services cannot be narrowed, traffic bypasses the proxy, own sandbox cannot be turned off, escapes keep network) | The factory runs without this provider; `config validate` and the plan reject its profiles |
 | `supported, usage not measured` | Supported, but E7 finds no quota | Usage threshold does not apply; `rate_limited` is the hard signal (Q5, §10) |
+| `supported (conditional)` (D-78 §2) | Supported, with conditions that still have to hold | Each condition becomes an adapter requirement or a `doctor` check; one that cannot be met when the adapter is built makes the provider `unsupported`, and `config validate` rejects its profiles |
 
 A gap in E6 (e.g. no JSON output) is not a failure: the result file is the contract (ADR-004).
 
 ## Exit criteria
 
 The spike is done when all of these hold:
-1. Every CLI has a `supported` or `unsupported` verdict with evidence (commands, profile, logs).
+1. Every CLI has a `supported`, `supported (conditional)` (D-78 §2) or `unsupported` verdict with evidence (commands, profile, logs).
 2. The findings state whether the supported providers still give enough distinct profiles for the diversity rule (D-10; a different provider is preferred). If no provider is supported, stop and escalate to the owner before any v1 code.
 3. A per-CLI Mach allowlist and declared instruction/settings file list exist for every supported CLI.
 4. S1–S5 pass with the fake CLI and with every supported CLI.
