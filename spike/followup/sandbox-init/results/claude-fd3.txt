@@ -1,0 +1,8 @@
+claude 2.1.332 (Claude Code) (read under the profile, empty HOME)
+27.2.1
+mock self-test (curl without, then with the header): "authorization":"absent" "authorization":"present" 
+run A-pipe-exec: exit=1; mock requests=2; authorization header: present=2 absent=0; x-api-key present=0; cli says: 401 | Failed to authenticate. API Error: 401 mock 401; paths= 2 "path":"http://127.0.0.1:8931/v1/messages";
+run B-pipe-init: exit=1; mock requests=2; authorization header: present=2 absent=0; x-api-key present=0; cli says: 401 | Failed to authenticate. API Error: 401 mock 401; paths= 2 "path":"http://127.0.0.1:8931/v1/messages";
+run C-notoken-init: exit=1; mock requests=0; authorization header: present=0 absent=0; x-api-key present=0; cli says: None | Not logged in · Please run /login; paths=
+run D-apikey-init: exit=1; mock requests=2; authorization header: present=0 absent=2; x-api-key present=2; cli says: 401 | Failed to authenticate. API Error: 401 mock 401; paths= 2 "path":"http://127.0.0.1:8931/v1/messages";
+run E-regfile-init: exit=1; mock requests=0; authorization header: present=0 absent=0; x-api-key present=0; cli says: None | Not logged in · Please run /login; paths=
