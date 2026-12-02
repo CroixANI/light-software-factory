@@ -4,12 +4,13 @@
 Each probe is ONE `sandbox-exec` invocation under the spike's real profile (spike/harness/sandbox/base.sb + a shape file,
 assembled exactly as run-sandboxed.sh does). Python 3 stdlib only, macOS only. Nothing here is product code.
 
-  doctor_probes.py [--runs N] [--out DIR] [--work DIR] [--skip-timing] [--skip-mutants]
+  doctor_probes.py [--runs N] [--tag NAME] [--out DIR] [--work DIR] [--load N] [--skip-timing] [--skip-mutants]
 
 Phases: (0) profile equivalence with run-sandboxed.sh, (1) verdict matrix per profile (current base.sb, S2 candidate),
 (2) mutants = positive controls of the probes themselves (a probe that passes where it must fail is detected),
 (3) timing, N runs per series in round-robin order (run 1 of each series is kept apart), (4) whole-set cost.
-Results go to <out>/results.json with local paths replaced by placeholders; raw material stays under --work (git-ignored).
+--load N keeps N busy loops running for the whole run.
+Results go to <out>/<tag>.json (default: results/run.json) with local paths replaced by placeholders; raw material stays under --work (git-ignored).
 """
 import argparse, concurrent.futures, json, os, platform, re, secrets, shutil, socket, statistics, subprocess, sys, time
 
