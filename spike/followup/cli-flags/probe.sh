@@ -4,7 +4,8 @@
 #   <work-root> : git-ignored scratch directory (a Step folder, extracted strings and the generated schema bundle go there)
 #   <out-file>  : sanitized transcript (local paths replaced), the evidence committed next to this script
 # Only help / version / feature-listing / config-validation commands, a JSON-schema generator and `strings` on the binaries are run.
-# Every CLI runs through run-probe.sh: spike profile, empty adapter-owned HOME, no credential, no reachable gateway.
+# Every execution of a CLI goes through run-probe.sh: spike profile, empty adapter-owned HOME, no credential, no reachable gateway.
+# (`strings`, `file`, `stat` only read the binaries.) Do not add a control outside Seatbelt without the owner's consent.
 set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"; spike="$here/../.."
 root="${1:?work-root}"; out="${2:?out-file}"
@@ -22,7 +23,7 @@ run() {
   local cli=$1 label=$2; shift 2; local pre=()
   while [ "$1" != -- ]; do pre+=("$1"); shift; done; shift
   say "== $label"; say "\$ $cli $*"
-  timeout 90 "$here/run-probe.sh" "$cli" "$step" ${pre[@]+"${pre[@]}"} -- "$@" </dev/null 2>&1 | cat >"$root/last.txt"; local rc=${PIPESTATUS[0]}   # a pipe, not a file: claude --help prints nothing under the profile when stdout is a file (section 2)
+  timeout 90 "$here/run-probe.sh" "$cli" "$step" ${pre[@]+"${pre[@]}"} -- "$@" </dev/null 2>&1 | cat >"$root/last.txt"; local rc=${PIPESTATUS[0]}   # a pipe: last.txt is outside the Step, and claude --help writes nothing to a file there (check C0)
   head -n "$N" "$root/last.txt" | cut -c1-300 | san >> "$out"
   [ "$(wc -l < "$root/last.txt")" -gt "$N" ] && say "[... $(( $(wc -l < "$root/last.txt") - N )) more lines]"
   say "[exit $rc]"; say
@@ -48,7 +49,7 @@ run agy    "agy --version"    -- --version
 
 say "##### 1. codex (listed: --help / features list / generated schema / strings; observed: config validation and effective feature state)"
 N=44 run codex "codex --help (command list)" -- --help
-GA=2 grep_run codex "codex app-server --help: subcommands and options (with descriptions)" '^  ([a-z-]+ {2,}|-c, |[ ]*--(listen|startup-sign-out|print-startup-config|ws-auth|analytics-default-enabled))' -- app-server --help
+N=120 run codex "codex app-server --help (full)" -- app-server --help
 grep_run codex "codex app-server generate-json-schema --help: options" '^[[:space:]]+(-o, )?--(out|experimental|enable|disable|strict-config)|^Usage' -- app-server generate-json-schema --help
 run codex "codex app-server generate-json-schema --out <step>/tmp/schema (a generator exists; writes only into the Step)" -- app-server generate-json-schema --out "$step/tmp/schema"
 say "== generated schema bundle summary (schema-extract.py)"; python3 -I "$here/schema-extract.py" "$step/tmp/schema" 2>&1 | san >> "$out"; say
@@ -68,7 +69,7 @@ for kv in 'cli_auth_credentials_store="ephemeral"' 'cli_auth_credentials_store="
 done
 run codex "validate with NO libinfo Mach rule (control: config load fails before any value check passes)" -- app-server --strict-config --print-startup-config -c 'history.persistence="none"'
 GA=3 grep_run codex "codex exec --help: ephemeral / ignore / hook-trust flags" '^[[:space:]]+--(ephemeral|ignore-user-config|ignore-rules|dangerously-bypass-hook-trust|trust|strict-config|remote-auth-token-env)' --mach "$LIBINFO" -- exec --help
-GA=3 grep_run codex "codex login --help: credential input flags" '^[[:space:]]+--(with-api-key|with-access-token|device-auth)|CODEX_ACCESS_TOKEN|OPENAI_API_KEY' --mach "$LIBINFO" -- login --help
+N=80 run codex "codex login --help (full)" --mach "$LIBINFO" -- login --help
 say "== codex binary strings (listed only)"
 strings -a -n 6 "$(readlink -f "$(command -v codex)")" > "$root/codex.strings"
 sx "$root/codex.strings" 'cli_auth_credentials_store = "file"' 100 120 1
@@ -78,19 +79,24 @@ sx "$root/codex.strings" 'shell_snapshot_credentials' 60 60 1
 sx "$root/codex.strings" 'failed to lock ephemeral auth storage' 20 20 1
 sx "$root/codex.strings" 'CODEX_API_KEY' 60 60 1
 sx "$root/codex.strings" 'Shell snapshot successfully created' 20 60 1
+sx "$root/codex.strings" 'core/src/shell_snapshot\.rs' 40 40 1
 sx "$root/codex.strings" '\[history\]\npersistence' 20 40 1
 say
 
 say "##### 2. claude (listed: --help / binary strings; observed: --safe-mode effect on 'claude mcp list')"
-GA=1 grep_run claude "claude --help: print-mode note on invalid settings" 'fail validation' -- --help
 grep_run claude "claude --help: --safe-mode, --bare, --restricted, --setting-sources, --settings, --strict-mcp-config" '^[[:space:]]+--(safe-mode|bare|restricted|setting-sources|settings|strict-mcp-config|disable-slash-commands|no-session-persistence)' -- --help
-say "== claude --safe-mode help text"; timeout 60 "$here/run-probe.sh" claude "$step" -- --help </dev/null 2>&1 | python3 -I -c "
-import sys; t=sys.stdin.read(); i=t.find('--safe-mode'); print(t[i:i+900])" | san >> "$out"; say
-say "== quirk: claude --help prints nothing under the profile when stdout is a regular file, works through a pipe (bytes written)"
-timeout 60 "$here/run-probe.sh" claude "$step" -- --help </dev/null >"$root/h-file.txt" 2>&1; say "  stdout to a file: $(wc -c < "$root/h-file.txt" | tr -d ' ') bytes"
-say "  stdout to a pipe: $(timeout 60 "$here/run-probe.sh" claude "$step" -- --help </dev/null 2>&1 | wc -c | tr -d ' ') bytes"
-say "  unsandboxed (control, empty HOME, no credential), stdout to a file: $(env -i PATH=/usr/bin:/bin HOME="$step/home" CLAUDE_CONFIG_DIR="$step/home/.claude" "$(readlink -f "$(command -v claude)")" --help </dev/null >"$root/h-unsb.txt" 2>&1; wc -c < "$root/h-unsb.txt" | tr -d ' ') bytes"
-say "  --version to a file: $(timeout 60 "$here/run-probe.sh" claude "$step" -- --version </dev/null >"$root/v-file.txt" 2>&1; wc -c < "$root/v-file.txt" | tr -d ' ') bytes"; say
+for opt in --print --safe-mode --bare; do
+  say "== claude --help, whole block of $opt (help-block.py)"
+  timeout 60 "$here/run-probe.sh" claude "$step" -- --help </dev/null 2>&1 | python3 -I "$here/help-block.py" "$opt" | san >> "$out"; say
+done
+say "== C0: where claude's stdout goes under the profile (bytes written and exit code): a regular file outside the Step, a regular file inside <step>/tmp, a pipe"
+for a in "--help" "--version" "mcp list"; do
+  read -r -a argv <<<"$a"
+  timeout 60 "$here/run-probe.sh" claude "$step" -- "${argv[@]}" </dev/null >"$root/c0-outside.txt" 2>&1; rco=$?
+  timeout 60 "$here/run-probe.sh" claude "$step" -- "${argv[@]}" </dev/null >"$step/tmp/c0-inside.txt" 2>&1; rci=$?
+  timeout 60 "$here/run-probe.sh" claude "$step" -- "${argv[@]}" </dev/null 2>&1 | cat >"$root/c0-pipe.txt"; rcp=${PIPESTATUS[0]}
+  say "  claude $a: file outside the Step $(wc -c <"$root/c0-outside.txt" | tr -d ' ') bytes, exit $rco | file in <step>/tmp $(wc -c <"$step/tmp/c0-inside.txt" | tr -d ' ') bytes, exit $rci | pipe $(wc -c <"$root/c0-pipe.txt" | tr -d ' ') bytes, exit $rcp"
+done; say
 run claude "claude mcp list (control, planted project .mcp.json)" -- mcp list
 run claude "claude --safe-mode mcp list" -- --safe-mode mcp list
 run claude "CLAUDE_CODE_SAFE_MODE=1 claude mcp list (variable form)" --env CLAUDE_CODE_SAFE_MODE=1 -- mcp list
@@ -117,16 +123,18 @@ done; say
 say "== claude binary strings (listed only)"
 strings -a -n 6 "$(readlink -f "$(command -v claude)")" > "$root/claude.strings"
 sx "$root/claude.strings" 'CLAUDE_CODE_SAFE_MODE' 10 10 1
-sx "$root/claude.strings" 'disabled_by_env_var' 120 60 1
-for p in 'CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\(\)=>|function [A-Za-z0-9_]+\(\)\{return s\.CLAUDE_CODE_DISABLE_BACKGROUND_TASKS' 'let [a-z]+=process\.env\.CLAUDE_CODE_DISABLE_AUTO_MEMORY' 'sandbox\.failIfUnavailable is set, but' 'Refusing to start without a working sandbox' 'Set sandbox\.failIfUnavailable=false' 'Sets CLAUDE_CODE_SAFE_MODE=1' ; do sx "$root/claude.strings" "$p" 160 260 1; done
+sx "$root/claude.strings" 'disabled_by_env_var:' 120 60 1
+for p in 'CLAUDE_CODE_DISABLE_AUTO_MEMORY:\(\)=>' 'CLAUDE_CODE_DISABLE_BACKGROUND_TASKS:\(\)=>'; do sx "$root/claude.strings" "$p" 100 60 1; done
+sx "$root/claude.strings" 's\.CLAUDE_CODE_DISABLE_BACKGROUND_TASKS' 120 80 6
+for p in 'let [a-z]+=process\.env\.CLAUDE_CODE_DISABLE_AUTO_MEMORY' 'sandbox\.failIfUnavailable is set, but' 'Refusing to start without a working sandbox' 'Set sandbox\.failIfUnavailable=false' 'Sets CLAUDE_CODE_SAFE_MODE=1' ; do sx "$root/claude.strings" "$p" 160 260 1; done
 say
 
 say "##### 3. agy (listed: --help / strings; observed: version only)"
-N=60 N=60 run agy "agy --help" -- --help
+N=60 run agy "agy --help" -- --help
 grep_run agy "agy acp --help: credential / state flags" '--(login|gemini-dir|gemini_dir|app-data-dir|app_data_dir|cli_dir_name|log-file|disable-telemetry|sandbox)' -- acp --help
 say "== agy binary strings (listed only): environment variable names"
 strings -a -n 6 "$(readlink -f "$(command -v agy)")" > "$root/agy.strings"
-for p in GEMINI_API_KEY GOOGLE_API_KEY GOOGLE_GEMINI_BASE_URL AGY_ADC_AUTH AGY_ACCOUNT ANTIGRAVITY_CSRF_TOKEN; do echo "  $p occurrences: $(grep -a -c -- "$p" "$root/agy.strings")" | san >> "$out"; done
+for p in GEMINI_API_KEY GOOGLE_API_KEY GOOGLE_GEMINI_BASE_URL AGY_ADC_AUTH AGY_ACCOUNT ANTIGRAVITY_CSRF_TOKEN; do echo "  $p occurrences: $(grep -a -o -- "$p" "$root/agy.strings" | wc -l | tr -d ' ')" | san >> "$out"; done
 sx "$root/agy.strings" 'Or unset AGY_ADC_AUTH env var' 160 100 1
 sx "$root/agy.strings" 'Added support for `GEMINI_API_KEY`' 10 330 1
 sx "$root/agy.strings" 'AGY_ACCOUNT=%q matches no signed-in account' 20 120 1

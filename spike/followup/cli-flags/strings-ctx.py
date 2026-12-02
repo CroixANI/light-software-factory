@@ -3,15 +3,15 @@ Usage: python3 -I strings-ctx.py <strings-file> <regex> <chars-before> <chars-af
 import re, sys
 f, pat, b, a, n = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5])
 d = open(f, "r", errors="replace").read()
-hits = [m.start() for m in re.finditer(pat, d)]
+hits = [m.span() for m in re.finditer(pat, d)]
 print("occurrences:", len(hits))
 last = -10**9
 shown = 0
-for p in hits:
+for p, end in hits:
     if p - last < (a + b) // 2:
         continue
     last = p
-    print("  >", repr(d[max(0, p - b):p + len(pat) + a]))
+    print("  >", repr(d[max(0, p - b):end + a]))
     shown += 1
     if shown >= n:
         break

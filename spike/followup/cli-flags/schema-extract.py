@@ -30,12 +30,17 @@ def find(o, name):
         for v in o:
             r = find(v, name)
             if r is not None: return r
+print("AuthMode:", [e for x in find(s, "AuthMode")["oneOf"] for e in x["enum"]])
 print("CliAuthCredentialsStoreMode:", find(s, "CliAuthCredentialsStoreMode")["enum"])
 for variant in find(s, "LoginAccountParams")["oneOf"]:
     t = variant["properties"]["type"]["enum"][0]
     fields = sorted(k for k in variant["properties"] if k != "type")
     mark = " | " + variant["description"] if "description" in variant else ""
     print("LoginAccountParams variant:", t, "fields:", fields, "required:", sorted(variant.get("required", [])), mark)
+for variant in find(s, "LoginAccountParams")["oneOf"]:
+    if variant["properties"]["type"]["enum"][0] == "chatgptAuthTokens":
+        for k, v in sorted(variant["properties"].items()):
+            if "description" in v: print("  chatgptAuthTokens field", k + ":", v["description"].replace("\n", " ")[:220])
 for n in ("ChatgptAuthTokensRefreshParams", "ChatgptAuthTokensRefreshResponse", "ChatgptAuthTokensRefreshReason"):
     r = find(s, n)
     if "description" in r: print(n, "description:", r["description"][:200])
