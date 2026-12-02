@@ -1,7 +1,9 @@
 #!/bin/bash
 # Spike throwaway (follow-up task 1.2): API, error-path, nesting and start-up measurements for sbinit vs /usr/bin/sandbox-exec. Prints results; leaves nothing behind.
 set -uo pipefail
-here="$(cd "$(dirname "$0")" && pwd -P)"; spike="$(cd "$here/../.." && pwd -P)"; SBI="$("$here/build.sh")"; W="$spike/work/sandbox-init"
+here="$(cd "$(dirname "$0")" && pwd -P)"; spike="$(cd "$here/../.." && pwd -P)"
+[[ "$spike" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "refusing a checkout path with characters outside A-Za-z0-9._/- (it goes into sed)" >&2; exit 2; }
+SBI="$("$here/build.sh")"; W="$spike/work/sandbox-init"
 echo "## macOS $(sw_vers -productVersion) ($(sw_vers -buildVersion)), $(uname -m), $(clang --version | head -1)"
 echo "## header: <SDK>/usr/include/sandbox.h (Xcode $(xcodebuild -version 2>/dev/null | head -1 | cut -d" " -f2) SDK)"; sed -n '7p' "$(xcrun --show-sdk-path)/usr/include/sandbox.h" | sed 's/^ \* //'
 grep -n "API_DEPRECATED" "$(xcrun --show-sdk-path)/usr/include/sandbox.h" | sed 's/^/   /'
@@ -16,7 +18,7 @@ echo "## deprecation warning when compiling a call to the public sandbox_init:";
 #include <sandbox.h>
 int f(char**e){return sandbox_init("x",SANDBOX_NAMED,e);}
 EOS
-echo "## entry points (api-probe.c)"; clang -w -o "$W/api-probe" "$here/api-probe.c" && "$W/api-probe"
+echo "## entry points (api-probe.c)"; clang -Wall -o "$W/api-probe" "$here/api-probe.c" && { "$W/api-probe"; echo "   api-probe exit: $?"; }
 T="$(mktemp -d "$W/m.XXXXXX")"; T="$(cd "$T" && pwd -P)"
 printf '(version 1)(deny default)(allow process-exec*)(allow process-fork)(allow file-read*)(allow file-write* (subpath (param "OUT")))\n' > "$T/p.sb"
 echo '(version 1)(deny default)(bogus)' > "$T/bad.sb"; echo '(version 1)(deny default)(allow file-read*)' > "$T/noexec.sb"
@@ -28,6 +30,7 @@ for L in /usr/bin/sandbox-exec "$SBI"; do n=$(basename "$L")
   "$L" -f "$T/p.sb" /usr/bin/true 2>"$T/e"; echo "   $n missing -D: rc=$? first_line=$(head -1 "$T/e" | sed -e 's/^[a-z-]*: //')"
   "$L" -f "$T/p.sb" -D OUT="$T" -D UNUSED=1 /usr/bin/true 2>"$T/e"; echo "   $n unused -D: rc=$?"
   "$L" -f "$T/missing.sb" /usr/bin/true 2>"$T/e"; echo "   $n missing profile file: rc=$? first_line=$(head -1 "$T/e" | sed -e 's/^[a-z-]*: //' -e "s#$T#<dir>#g")"
+  "$L" -f "$T" /usr/bin/true 2>"$T/e"; echo "   $n profile is a directory (unreadable as a file): rc=$? first_line=$(head -1 "$T/e" | sed -e 's/^[a-z-]*: //' -e "s#$T#<dir>#g")"
   "$L" /usr/bin/true 2>"$T/e"; echo "   $n no -f: rc=$?"
 done
 echo "## nesting: outer = p.sb ((deny default), exec/fork/read allowed, writes only to OUT); the inner launcher then applies a second profile"

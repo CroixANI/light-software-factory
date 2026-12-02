@@ -7,6 +7,7 @@
 # Needs: macOS, python3, node >= 22 (as the originals). S3-S4 listens on ports 8911-8917 and 8920: do not run two sets at the same time.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd -P)"; spike="$(cd "$here/../.." && pwd -P)"
+[[ "$spike" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "refusing a checkout path with characters outside A-Za-z0-9._/- (it goes into sed)" >&2; exit 2; }
 mode="${1:?exec|init}"; set_="${2:?s12|s34}"
 [[ "$mode" =~ ^(exec|init)$ && "$set_" =~ ^(s12|s34)$ ]] || { echo "usage: $0 exec|init s12|s34" >&2; exit 2; }
 sbinit="$("$here/build.sh")"

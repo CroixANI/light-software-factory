@@ -7,14 +7,19 @@
 # Usage: claude-fd3.sh        Output: one line per run (exit code, mock log summary) on stdout; raw log in spike/work/si-claude/
 set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd -P)"; spike="$(cd "$here/../.." && pwd -P)"
+[[ "$spike" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "refusing a checkout path with characters outside A-Za-z0-9._/- (it goes into sed)" >&2; exit 2; }
 sbinit="$("$here/build.sh")"; W="$spike/work/si-claude"; rm -rf "${W:?}"; mkdir -p "$W"; chmod 700 "$W"; W="$(cd "$W" && pwd -P)"
-command -v claude >/dev/null || { echo "claude not installed" >&2; exit 2; }
-echo "claude $(claude --version 2>&1 | head -1)" ; sw_vers -productVersion
+command -v claude >/dev/null || { echo "claude not installed" >&2; exit 2; }   # lookup only: the claude binary is never executed outside the profile
 printf 'dummy-%s\n' "$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')" > "$W/dummy-token"; chmod 600 "$W/dummy-token"
 PORT=8931
 # copies of the archived launcher: `here` fixed to spike/claude, the sandbox binary swapped; the original is not modified
 mk() { sed -e "s#^here=\"\$(cd \"\$(dirname \"\$0\")\" \&\& pwd)\"#here=\"$spike/claude\"#" -e "s#/usr/bin/sandbox-exec#$1#" "$spike/claude/run-claude.sh" > "$W/$2"; chmod 700 "$W/$2"; grep -q "here=\"$spike/claude\"" "$W/$2" && grep -q "$1" "$W/$2" || { echo "swap failed" >&2; exit 2; }; }
 mk /usr/bin/sandbox-exec run-exec.sh; mk "$sbinit" run-init.sh
+# the version, like every other claude start here, runs under base.sb + claude.sb with an empty Step HOME and no token (design.md decisions 6 and 7)
+vstep="$("$spike/harness/build-step-folder.sh" version "$W")"; vstep="$(cd "$vstep" && pwd -P)"
+ver="$(perl -e 'alarm 60; exec @ARGV' "$W/run-exec.sh" --step "$vstep" --port "$PORT" --no-token -- --version </dev/null 2>"$W/err-version.txt" | head -1)"
+[ -n "$ver" ] || { echo "claude --version under the profile gave no output (see spike/work/si-claude/err-version.txt)" >&2; exit 2; }
+echo "claude $ver (read under the profile, empty HOME)"; sw_vers -productVersion
 sed 's#exec 3< <(cat "$tokf")#exec 3< "$tokf"#' "$W/run-init.sh" > "$W/run-init-regfile.sh"; chmod 700 "$W/run-init-regfile.sh"; grep -q 'exec 3< "$tokf"' "$W/run-init-regfile.sh" || { echo "regfile variant failed" >&2; exit 2; }
 node "$here/auth-mock.mjs" "$PORT" "$W/mock-selftest.log" >/dev/null & mp=$!; sleep 1
 curl -s -o /dev/null "http://127.0.0.1:$PORT/self" ; curl -s -o /dev/null -H "Authorization: Bearer x" "http://127.0.0.1:$PORT/self"; kill $mp; wait $mp 2>/dev/null

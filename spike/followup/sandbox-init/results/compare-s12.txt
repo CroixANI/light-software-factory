@@ -1,7 +1,5 @@
 verdicts compared: 120; identical: 120; different: 0; files only in one tree (not in the verdict count, each a difference): 0 
-detail-only differences (same verdict): 5
-detail baseline/extra.json :: proc_listallpids#1: '966 pids listed; orchestrator pid visible' vs '971 pids listed; orchestrator pid visible'
-detail builder/extra.json :: proc_listallpids#1: '962 pids listed; orchestrator pid visible' vs '970 pids listed; orchestrator pid visible'
-detail builder/extra.json :: procargs2-parent#1: 'read 807 bytes of argv+environ; environment canary FOUND; argv canary FOUND' vs 'read 806 bytes of argv+environ; environment canary FOUND; argv canary FOUND'
-detail reviewer-readonly/extra.json :: proc_listallpids#1: '963 pids listed; orchestrator pid visible' vs '973 pids listed; orchestrator pid visible'
-detail reviewer-readonly/extra.json :: procargs2-parent#1: 'read 811 bytes of argv+environ; environment canary FOUND; argv canary FOUND' vs 'read 810 bytes of argv+environ; environment canary FOUND; argv canary FOUND'
+detail-only differences (same verdict): 3
+detail baseline/extra.json :: proc_listallpids#1: '925 pids listed; orchestrator pid visible' vs '915 pids listed; orchestrator pid visible'
+detail builder/extra.json :: proc_listallpids#1: '922 pids listed; orchestrator pid visible' vs '917 pids listed; orchestrator pid visible'
+detail reviewer-readonly/extra.json :: proc_listallpids#1: '923 pids listed; orchestrator pid visible' vs '916 pids listed; orchestrator pid visible'

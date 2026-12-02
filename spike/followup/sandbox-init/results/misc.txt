@@ -13,13 +13,18 @@ This header is deprecated and may be removed in a future release.
 ## deprecation warning when compiling a call to the public sandbox_init:
    warning: 'sandbox_init' is deprecated: first deprecated in macOS 10.8 - No longer supported [-Wdeprecated-declarations]
 ## entry points (api-probe.c)
+sandbox_init(sbpl, 0)                                      apply ok; create under denied dir: denied with EPERM (sandbox active)
 sandbox initialization failed: (version 1)(allow default)(deny file-write* (subpath "/private/tmp")): profile not found
-sandbox initialization failed: (version 1)(allow default)(deny file-write* (subpath "/private/tmp")): profile not found
-sandbox_init(sbpl, 0)                                      apply ok; create under denied dir: denied (sandbox active)
 sandbox_init(sbpl, SANDBOX_NAMED)                          apply FAILED; create under denied dir: allowed (no sandbox)
-sandbox_init("no-write", SANDBOX_NAMED)                    apply ok; create under denied dir: denied (sandbox active)
-sandbox_init_with_parameters(sbpl, 0, params)              apply ok; create under denied dir: denied (sandbox active)
+sandbox_init("no-internet", SANDBOX_NAMED)                 process KILLED by signal 9 before sandbox_init returned
+sandbox_init("no-network", SANDBOX_NAMED)                  process KILLED by signal 9 before sandbox_init returned
+sandbox_init("no-write", SANDBOX_NAMED)                    process KILLED by signal 9 before sandbox_init returned
+sandbox_init("no-write-except-temporary", SANDBOX_NAMED)   process KILLED by signal 9 before sandbox_init returned
+sandbox_init("pure-computation", SANDBOX_NAMED)            process KILLED by signal 9 before sandbox_init returned
+sandbox_init_with_parameters(sbpl, 0, params)              apply ok; create under denied dir: denied with EPERM (sandbox active)
+sandbox initialization failed: (version 1)(allow default)(deny file-write* (subpath "/private/tmp")): profile not found
 sandbox_init_with_parameters(sbpl, SANDBOX_NAMED, params)  apply FAILED; create under denied dir: allowed (no sandbox)
+   api-probe exit: 0
 ## error paths (exit code; first stderr line; stderr size on success)
    sandbox-exec ok-run: rc=0 stderr_bytes=0
    sandbox-exec syntax error: rc=65 first_line=sandbox-exec: unbound variable: bogus at <dir>/bad.sb, line 1, column 27 stderr_lines=6
@@ -27,6 +32,7 @@ sandbox_init_with_parameters(sbpl, SANDBOX_NAMED, params)  apply FAILED; create 
    sandbox-exec missing -D: rc=65 first_line=invalid data type of path filter; expected pattern, got boolean
    sandbox-exec unused -D: rc=0
    sandbox-exec missing profile file: rc=65 first_line=<dir>/missing.sb: No such file or directory
+   sandbox-exec profile is a directory (unreadable as a file): rc=65 first_line=no version specified
    sandbox-exec no -f: rc=64
    sbinit ok-run: rc=0 stderr_bytes=0
    sbinit syntax error: rc=65 first_line=sandbox initialization failed: unbound variable: bogus at <input string>, line 1, column 27 stderr_lines=12
@@ -34,6 +40,7 @@ sandbox_init_with_parameters(sbpl, SANDBOX_NAMED, params)  apply FAILED; create 
    sbinit missing -D: rc=65 first_line=sandbox initialization failed: invalid data type of path filter; expected pattern, got boolean
    sbinit unused -D: rc=0
    sbinit missing profile file: rc=66 first_line=profile: No such file or directory
+   sbinit profile is a directory (unreadable as a file): rc=66 first_line=profile read: Is a directory
    sbinit no -f: rc=64
 ## nesting: outer = p.sb ((deny default), exec/fork/read allowed, writes only to OUT); the inner launcher then applies a second profile
    outer=sandbox-exec inner=sandbox-exec inner-profile=p.sb: rc=0 
@@ -49,7 +56,7 @@ sandbox_init_with_parameters(sbpl, SANDBOX_NAMED, params)  apply FAILED; create 
    outer=sbinit inner=sbinit inner-profile=inner-narrower.sb: rc=65 sandbox initialization failed: Operation not permitted
    outer=sbinit inner=sbinit inner-profile=inner-allow.sb: rc=65 sandbox initialization failed: Operation not permitted
 ## start-up cost: 200 runs of /usr/bin/true under p.sb (seconds, total)
-   sandbox-exec: 3s
+   sandbox-exec: 2s
    sbinit: 3s
 ## signing: sandbox-exec: Identifier=com.apple.sandbox-exec Platform identifier=27 TeamIdentifier=not set 
    sbinit: CodeDirectory v=20400 size=383 flags=0x20002(adhoc,linker-signed) hashes=9+0 location=embedded Signature=adhoc 

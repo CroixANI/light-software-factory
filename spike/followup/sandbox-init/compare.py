@@ -2,12 +2,13 @@
 """Spike throwaway (follow-up task 1.2): compare the verdicts of two result trees (sandbox-exec vs sbinit) of the same probe set.
 Usage: compare.py <results-exec> <results-init>
 Verdict = the `outcome` (and, for the S2 attacks, the `canary FOUND|not found` and `pid visible|not visible` parts of `detail`) of each named probe/attack in the JSON lists, every *.exit file, and the text files (compared line by line).
-Digit runs of 4+ not preceded by a letter, digit or colon (pids, byte counts; not ports) are normalised before comparing text and `detail`.
+Digit runs of 4+ not preceded by a letter, digit, colon or `svc-` (so: pids and byte counts, not ports written as `host:PORT` or the listeners' `svc-PORT` banner) are normalised before comparing text and `detail`.
 Prints a count of identical verdicts and lists every difference; `detail` strings are compared separately (informational: pids, timings, messages).
+Exit status: 0 = no difference; 1 = at least one verdict differs or a file exists in only one tree; 2 = usage, or a tree is missing or empty.
 Python 3 stdlib only."""
 import json, os, re, sys
 
-def norm(t): return re.sub(r"(?<![:\w])\d{4,}", "N", t)   # pids, pid-derived marker names and byte counts differ between any two runs; a number after ":" (host:port) is kept
+def norm(t): return re.sub(r"(?<![:\w])(?<!svc-)\d{4,}", "N", t)   # pids, pid-derived marker names and byte counts differ between any two runs; ports (host:PORT, banner svc-PORT) are kept
 
 def tree(root):
     out = {}
@@ -16,7 +17,9 @@ def tree(root):
             out[os.path.relpath(os.path.join(d, f), root)] = os.path.join(d, f)
     return out
 
+if len(sys.argv) != 3: print("usage: compare.py <results-exec> <results-init>", file=sys.stderr); sys.exit(2)
 a, b = tree(sys.argv[1]), tree(sys.argv[2])
+if not a or not b: print("compare.py: a result tree is missing or empty: nothing was compared", file=sys.stderr); sys.exit(2)
 verdicts = same = 0
 diffs, detail_diffs, only = [], [], sorted(set(a) ^ set(b))
 for rel in sorted(set(a) & set(b)):
@@ -56,3 +59,4 @@ for d in diffs: print("DIFF  ", d[:400])
 for o in only: print("ONLY  ", o, "(in first tree)" if o in a else "(in second tree)", "(counted as different)")
 print(f"detail-only differences (same verdict): {len(detail_diffs)}")
 for d in detail_diffs: print("detail", d[:300])
+sys.exit(1 if diffs or only else 0)
