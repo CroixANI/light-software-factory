@@ -26,4 +26,4 @@ System.Net.Sockets.SocketException (13): Permission denied
    at System.Threading.ThreadPoolWorkQueue.Dispatch()
    at System.Threading.PortableThreadPool+WorkerThread.WorkerThreadStart()
    at System.Threading.Thread.StartCallback()
-<spike>/followup/dotnet-test-runner/launcher.sh: line 50: 58503 Abort trap: 6           /usr/bin/env -i PATH="$(dirname "$interp")${nodebin:+:$(dirname "$nodebin")}:/usr/local/share/dotnet:/usr/bin:/bin" HOME="$step/home
+<spike>/followup/dotnet-test-runner/launcher.sh: line 50: 35050 Abort trap: 6           /usr/bin/env -i PATH="$(dirname "$interp")${nodebin:+:$(dirname "$nodebin")}:/usr/local/share/dotnet:/usr/bin:/bin" HOME="$step/home

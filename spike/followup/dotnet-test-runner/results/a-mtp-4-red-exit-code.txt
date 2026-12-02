@@ -1,0 +1,12 @@
+failed CalcTests.FailsOnDemand (0ms)
+  requested
+    at CalcTests.FailsOnDemand() in <step>/repo/mtp/Mtp.Tests/CalcTests.cs:8
+    at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+    at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Test run summary: Failed! - <step>/repo/mtp/Mtp.Tests/bin/Debug/net10.0/Mtp.Tests.dll (net10.0|arm64)
+  total: 4
+  failed: 1
+  succeeded: 3
+  skipped: 0
+  duration: 166ms

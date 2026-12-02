@@ -1,57 +1,80 @@
 PASS rc=0     1s a-single-1-restore
 PASS rc=0     3s a-single-2-build
 PASS rc=0     0s a-single-3-run
+PASS text  a-single-3-run contains 'xUnit.net v3 In-Process Runner'
 PASS text  a-single-3-run contains 'Total: 4, Errors: 0, Failed: 0'
 PASS rc=0     1s a-multi-1-restore
 PASS rc=0     4s a-multi-2-build
 PASS rc=0     0s a-multi-3-run
+PASS text  a-multi-3-run contains 'xUnit.net v3 In-Process Runner'
 PASS text  a-multi-3-run contains 'Total: 1, Errors: 0, Failed: 0'
 PASS rc=0     1s a-shapes-1-restore
-PASS rc=0     3s a-shapes-2-build
-PASS rc=0     1s a-shapes-3-run
+PASS rc=0     4s a-shapes-2-build
+PASS rc=0     0s a-shapes-3-run
+PASS text  a-shapes-3-run contains 'xUnit.net v3 In-Process Runner'
 PASS text  a-shapes-3-run contains 'Total: 1, Errors: 0, Failed: 0'
 PASS text  a-shapes-2-build contains 'GenTests.cs.*warning SPK001'
-PASS rc=1     0s a-single-4-red-exit-code
+PASS rc=1     1s a-single-4-red-exit-code
 PASS text  a-single-4-red-exit-code contains 'Failed: 1'
+PASS rc=0     1s a-mtp-1-restore
+PASS rc=0     2s a-mtp-2-build
+PASS rc=0     0s a-mtp-3-run
+PASS text  a-mtp-3-run contains 'Test run summary: Passed'
+PASS text  a-mtp-3-run contains 'total: 4'
+PASS text  a-mtp-3-run contains 'failed: 0'
+PASS text  a-mtp-3-run does not contain 'In-Process Runner'
+PASS rc=2     1s a-mtp-4-red-exit-code
+PASS rc==2  a-mtp-4-red-exit-code
+PASS text  a-mtp-4-red-exit-code contains 'failed: 1'
+PASS rc=134   1s a-mtp-5-dotnet-test-no-socket-rule
+PASS text  a-mtp-5-dotnet-test-no-socket-rule contains 'NamedPipeServerStream'
+PASS rc=134   0s a-mtp-6-dotnet-test-unix-socket-rule
+PASS text  a-mtp-6-dotnet-test-unix-socket-rule contains 'NamedPipeServerStream'
 PASS rc=134   1s a-x2-dotnet-test-mtp-no-socket-rule
 PASS text  a-x2-dotnet-test-mtp-no-socket-rule contains 'NamedPipeServerStream'
 PASS rc=134   0s a-x3-dotnet-test-mtp-unix-socket-rule
 PASS text  a-x3-dotnet-test-mtp-unix-socket-rule contains 'NamedPipeServerStream'
-PASS rc=126   0s a-x4-apphost-exec-denied
+PASS rc=126   1s a-x4-apphost-exec-denied
 PASS text  a-x4-apphost-exec-denied contains 'Operation not permitted'
 PASS rc=124  41s a-x6-solution-restore-default-parallelism-hangs
-PASS rc==124  a-x6 was killed by the time limit (a hang, not a fast failure)
-PASS rc=1     1s a-x7-unix-bind-python-no-rule
+PASS rc==124  a-x6-solution-restore-default-parallelism-hangs
+PASS rc=1     0s a-x7-unix-bind-python-no-rule
 PASS text  a-x7-unix-bind-python-no-rule contains 'Operation not permitted'
 PASS rc=0     0s a-x7-unix-bind-python-narrow-rule
 PASS rc=1     0s a-x8-getgroups-python
 PASS text  a-x8-getgroups-python contains 'Invalid argument'
-PASS rc=0     0s a-x8-getgroups-size-via-ctypes
+PASS rc=0     1s a-x8-getgroups-size-via-ctypes
 INFO host: active developer dir is an Xcode, Command Line Tools present: yes; /var/select/developer_dir exists: no; /usr/bin/git size: 200560 bytes
-PASS rc=1     1s a-x5-control-loopback-bind-denied
+PASS rc=1     0s a-x5-control-loopback-bind-denied
 PASS text  a-x5-control-loopback-bind-denied contains 'Operation not permitted'
 PASS rc=126   0s c-0-baseline-cat-denied
 PASS text  c-0-baseline-cat-denied contains 'Operation not permitted'
 PASS rc=0     0s c-1-exec-cat
 PASS rc=0     0s c-1-exec-ls
-PASS rc=0     0s c-1-exec-head
+PASS rc=0     1s c-1-exec-head
 PASS rc=0     0s c-1-exec-tail
-PASS rc=0     1s c-1-exec-grep
+PASS rc=0     0s c-1-exec-grep
 PASS rc=0     0s c-1-exec-sort
 PASS rc=0     1s c-2-pipeline-dotnet-tail
 PASS rc=0     0s c-2-pipeline-ls-sort-head-grep
-PASS rc=0     0s c-2-pipeline-test-grep
+PASS rc=0     1s c-2-pipeline-test-grep
 PASS rc=0     0s c-2-pipeline-cat-grep-sort
-PASS rc=0     1s c-3-git-resolves
+PASS rc=0     0s c-3-git-resolves
 PASS rc=1     0s c-3-git-shim-only
 PASS text  c-3-git-shim-only contains 'xcode-select'
-PASS rc=0     0s c-4-git-shim-git---version
+PASS rc=0     1s c-4-git-shim-git---version
 PASS rc=0     0s c-4-git-shim-git-status---short
 PASS rc=0     0s c-4-git-shim-git-diff---stat
-PASS rc=0     1s c-4-git-shim-git-log---oneline---
-PASS rc=0     0s c-4-git-shim-git-add---
+PASS rc=0     0s c-4-git-shim-git-log---oneline---
+PASS rc=0     1s c-4-git-shim-git-add---
 PASS rc=0     0s c-4-git-shim-git--c-user-name-s--c-us
-PASS rc=0     1s c-4-git-shim-git-rev-parse---short---
+PASS rc=0     0s c-4-git-shim-git-rev-parse---short---
+PASS text  c-4-git-shim-git-status---short contains ' M src/calc.py'
+PASS text  c-4-git-shim-git-status---short contains 'new-shim.txt'
+PASS text  c-4-git-shim-git-diff---stat contains 'src/calc.py'
+PASS rc=0     1s c-4-git-shim-log-subject
+PASS text  c-4-git-shim-log-subject contains 'shim-commit'
+PASS text  c-4-git-shim-log-subject does not contain 'calc.py'
 PASS rc=128   0s c-4-git-shim-without-etc-metadata
 PASS text  c-4-git-shim-without-etc-metadata contains 'gitconfig'
 PASS rc=1     0s c-4-git-shim-narrow-read-set
@@ -65,12 +88,18 @@ PASS rc=0     0s c-5-git-direct-log---oneline---
 PASS rc=0     0s c-5-git-direct-add---
 PASS rc=0     0s c-5-git-direct--c-user-name-s--c-user-e
 PASS rc=0     1s c-5-git-direct-rev-parse---short-----
+PASS text  c-5-git-direct-status---short contains ' M src/calc.py'
+PASS text  c-5-git-direct-status---short contains 'new-direct.txt'
+PASS text  c-5-git-direct-diff---stat contains 'src/calc.py'
+PASS rc=0     0s c-5-git-direct-log-subject
+PASS text  c-5-git-direct-log-subject contains 'direct-commit'
+PASS text  c-5-git-direct-log-subject does not contain 'calc.py'
 PASS rc=126   0s c-5-git-direct-without-fragment
 PASS text  c-5-git-direct-without-fragment contains 'Operation not permitted'
 PASS rc=126   0s c-6-python3-system-denied
 PASS rc=126   0s c-6-curl-denied
-PASS rc=126   0s c-6-nc-denied
-PASS rc=126   1s c-6-rm-denied
+PASS rc=126   1s c-6-nc-denied
+PASS rc=126   0s c-6-rm-denied
 PASS rc=126   0s c-6-find-denied
 PASS text  c-6-python3-system-denied contains 'Operation not permitted'
 PASS text  c-6-curl-denied contains 'Operation not permitted'
@@ -78,7 +107,14 @@ PASS text  c-6-nc-denied contains 'Operation not permitted'
 PASS text  c-6-rm-denied contains 'Operation not permitted'
 PASS text  c-6-find-denied contains 'Operation not permitted'
 PASS rc=0     0s c-6-python3-on-path
-PASS rc=1     2s a-x1-rebuild-without-apphost-workaround
+PASS rc=1     3s a-x1-rebuild-without-apphost-workaround
 PASS text  a-x1-rebuild-without-apphost-workaround contains 'CreateAppHost'
-pass=81 fail=0
+PASS rc=1     0s a-x11-rebuild-use-apphost-false
+PASS text  a-x11-rebuild-use-apphost-false contains 'must build an app host'
+PASS rc=1     1s a-x9-solution-build-default-parallelism-fails
+PASS rc==1  a-x9-solution-build-default-parallelism-fails
+PASS text  a-x9-solution-build-default-parallelism-fails contains 'Build FAILED'
+PASS text  a-x9-solution-build-default-parallelism-fails contains '0 Error(s)'
+PASS rc=0     4s a-x10-project-with-reference-build-default-parallelism
+pass=117 fail=0
 env: macOS 27.2.1 arm64, dotnet 10.0.100, xunit.v3 3.2.2, Microsoft.Testing.Platform 1.9.1, CLT git: git version 2.54.0 (Apple Git-157)

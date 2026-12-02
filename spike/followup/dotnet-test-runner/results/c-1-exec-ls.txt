@@ -3,6 +3,7 @@ CLAUDE.local.md
 CLAUDE.md
 GEMINI.md
 global.json
+mtp
 multi
 README.md
 shapes

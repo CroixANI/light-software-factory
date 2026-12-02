@@ -1,0 +1,9 @@
+<step>/io/in/cache/nuget/xunit.v3.core.mtp-v1/3.2.2/buildTransitive/xunit.v3.core.mtp-v1.targets(16,5): error : xUnit.net v3 test projects must build an app host (set project property '<UseAppHost>true</UseAppHost>'). If
+
+Build FAILED.
+
+<step>/io/in/cache/nuget/xunit.v3.core.mtp-v1/3.2.2/buildTransitive/xunit.v3.core.mtp-v1.targets(16,5): error : xUnit.net v3 test projects must build an app host (set project property '<UseAppHost>true</UseAppHost>'). If
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:00.28

@@ -25,12 +25,15 @@ case_() { local name=$1 expect=$2 extra=$3; shift 4; local o=() f t0=$SECONDS
   local ok=FAIL; if [ "$expect" = 0 ] && [ $rc -eq 0 ]; then ok=PASS; elif [ "$expect" != 0 ] && [ $rc -ne 0 ]; then ok=PASS; fi
   [ $ok = PASS ] && pass=$((pass+1)) || fail=$((fail+1)); printf '%-4s rc=%-3s %3ss %s\n' $ok $rc $((SECONDS-t0)) "$name" | tee -a "$out/summary.txt"; }
 req() { grep -q -- "$2" "$out/$1.txt" && { echo "PASS text  $1 contains '$2'" | tee -a "$out/summary.txt"; pass=$((pass+1)); } || { echo "FAIL text  $1 lacks '$2'" | tee -a "$out/summary.txt"; fail=$((fail+1)); }; }
-# (a) three project shapes: restore (restore rule only), build, run the test assembly through xunit v3's in-process runner: `dotnet <assembly>.dll`
-# $5: extra MSBuild switch. Solutions need -m:1: with several projects MSBuild starts worker nodes that talk over a Unix-domain socket, which the profile denies, and the build HANGS (case a-x6)
+reqnot() { grep -q -- "$2" "$out/$1.txt" && { echo "FAIL text  $1 must not contain '$2'" | tee -a "$out/summary.txt"; fail=$((fail+1)); } || { echo "PASS text  $1 does not contain '$2'" | tee -a "$out/summary.txt"; pass=$((pass+1)); }; }
+rc_is() { grep -qE "^(PASS|FAIL) +rc=$2 +[0-9]+s $1\$" "$out/summary.txt" && { echo "PASS rc==$2  $1" | tee -a "$out/summary.txt"; pass=$((pass+1)); } || { echo "FAIL rc!=$2  $1" | tee -a "$out/summary.txt"; fail=$((fail+1)); }; }
+# (a) three project shapes: restore (restore rule only), build, run the test assembly. Default xunit v3 entry point = xUnit.net v3's NATIVE in-process runner: `dotnet <assembly>.dll`.
+# $5: extra MSBuild switch. Solutions are run with -m:1: at default parallelism, `restore` of a solution HANGS (case a-x6) and `build` of it FAILS at once with no error text (case a-x9)
 shape() { local n=$1 target=$2 dll=$3 total=$4 m=${5:-}
   case_ "a-$n-1-restore" 0 "$DR" -- dotnet restore "$target" $NA $m
   case_ "a-$n-2-build"   0 -  -- dotnet build --no-restore "$target" $NA $APP $m
   case_ "a-$n-3-run"     0 -  -- dotnet "$dll"
+  req "a-$n-3-run" "xUnit.net v3 In-Process Runner"
   req "a-$n-3-run" "Total: $total, Errors: 0, Failed: 0"; }
 shape single single/Single.Tests single/Single.Tests/bin/Debug/net10.0/Single.Tests.dll 4
 shape multi  multi/Multi.sln     multi/Lib.Tests/bin/Debug/net10.0/Lib.Tests.dll 1 -m:1
@@ -38,6 +41,22 @@ shape shapes shapes/Shapes.sln   shapes/Shapes.Tests/bin/Debug/net10.0/Shapes.Te
 req a-shapes-2-build "GenTests.cs.*warning SPK001"   # the analyzer ran on the test project in the sandboxed build (not the RS2008 message of the analyzer project); the generated type compiled (the test passed)
 case_ a-single-4-red-exit-code nonzero - -- /usr/bin/env SPK_FAIL=1 dotnet single/Single.Tests/bin/Debug/net10.0/Single.Tests.dll
 req a-single-4-red-exit-code "Failed: 1"
+# (a), the other runner: the same tests with <UseMicrosoftTestingPlatformRunner>true</...> (fixtures/mtp), i.e. Microsoft.Testing.Platform's in-process runner
+MD=mtp/Mtp.Tests/bin/Debug/net10.0/Mtp.Tests.dll
+case_ a-mtp-1-restore 0 "$DR" -- dotnet restore mtp/Mtp.Tests $NA
+case_ a-mtp-2-build   0 -  -- dotnet build --no-restore mtp/Mtp.Tests $NA $APP
+case_ a-mtp-3-run     0 -  -- dotnet $MD
+req a-mtp-3-run "Test run summary: Passed"
+req a-mtp-3-run "total: 4"
+req a-mtp-3-run "failed: 0"
+reqnot a-mtp-3-run "In-Process Runner"
+case_ a-mtp-4-red-exit-code nonzero - -- /usr/bin/env SPK_FAIL=1 dotnet $MD
+rc_is a-mtp-4-red-exit-code 2
+req a-mtp-4-red-exit-code "failed: 1"
+case_ a-mtp-5-dotnet-test-no-socket-rule nonzero - -- dotnet test --no-build --project mtp/Mtp.Tests
+req a-mtp-5-dotnet-test-no-socket-rule "NamedPipeServerStream"
+case_ a-mtp-6-dotnet-test-unix-socket-rule nonzero "$US" -- dotnet test --no-build --project mtp/Mtp.Tests
+req a-mtp-6-dotnet-test-unix-socket-rule "NamedPipeServerStream"
 # what does NOT work, and why (each is a measurement, not a decision)
 case_ a-x2-dotnet-test-mtp-no-socket-rule nonzero - -- dotnet test --no-build --project single/Single.Tests
 req a-x2-dotnet-test-mtp-no-socket-rule "NamedPipeServerStream"
@@ -46,7 +65,7 @@ req a-x3-dotnet-test-mtp-unix-socket-rule "NamedPipeServerStream"
 case_ a-x4-apphost-exec-denied nonzero - -- "$step/repo/single/Single.Tests/bin/Debug/net10.0/Single.Tests"
 req a-x4-apphost-exec-denied "Operation not permitted"
 TO=40 case_ a-x6-solution-restore-default-parallelism-hangs nonzero "$DR" -- dotnet restore multi/Multi.sln $NA   # rc 124 = killed by the 40 s limit
-grep -q "rc=124 .*a-x6-solution" "$out/summary.txt" && { echo "PASS rc==124  a-x6 was killed by the time limit (a hang, not a fast failure)" | tee -a "$out/summary.txt"; pass=$((pass+1)); } || { echo "FAIL rc!=124 a-x6 did not hang" | tee -a "$out/summary.txt"; fail=$((fail+1)); }
+rc_is a-x6-solution-restore-default-parallelism-hangs 124   # a hang, not a fast failure
 # the Unix-socket facts behind the "not shown why" statement: a Python bind of a Unix socket in the Step tmp/, and the host-side group lookup
 cat >"$step/io/in/ub.py" <<'PY'
 import os, socket
@@ -80,8 +99,18 @@ case_ c-2-pipeline-cat-grep-sort 0 "$XL" -- /bin/sh -c 'set -o pipefail; cat sin
 case_ c-3-git-resolves 0 "$XL" -- /bin/sh -c 'command -v git'
 case_ c-3-git-shim-only nonzero "$XL" -- /usr/bin/git --version
 req c-3-git-shim-only "xcode-select"
-for g in "git --version" "git status --short" "git diff --stat" "git log --oneline -1" "git add -A" "git -c user.name=s -c user.email=s@example.invalid -c commit.gpgsign=false commit -q --allow-empty -m x" "git rev-parse --short HEAD"; do
+# before each git group the tree gets real changes (done here, outside the sandbox): a modified tracked file and an untracked one; commit without --allow-empty
+dirty() { echo "# change for $1" >>"$step/repo/src/calc.py"; echo "$1" >"$step/repo/new-$1.txt"; }
+CM="-c user.name=s -c user.email=s@example.invalid -c commit.gpgsign=false commit -q"
+dirty shim
+for g in "git --version" "git status --short" "git diff --stat" "git log --oneline -1" "git add -A" "git $CM -m shim-commit" "git rev-parse --short HEAD"; do
   n="c-4-git-shim-$(echo "$g" | tr -c 'a-z\n' '-' | cut -c1-24)"; case_ "$n" 0 "$XL,$GS" -- /usr/bin/env DEVELOPER_DIR=$CLT /bin/sh -c "$g"; done
+req c-4-git-shim-git-status---short " M src/calc.py"
+req c-4-git-shim-git-status---short "new-shim.txt"
+req c-4-git-shim-git-diff---stat "src/calc.py"
+case_ c-4-git-shim-log-subject 0 "$XL,$GS" -- /usr/bin/env DEVELOPER_DIR=$CLT /bin/sh -c 'git log -1 --format=%s; git status --short -- src new-shim.txt'
+req c-4-git-shim-log-subject "shim-commit"
+reqnot c-4-git-shim-log-subject "calc.py"
 # why the shim fragment looks the way it does: dropping its /etc line, and a narrower read set, both fail
 grep -v '/etc' "$GS" >"$step/io/in/shim-no-etc.sb"
 case_ c-4-git-shim-without-etc-metadata nonzero "$XL,$step/io/in/shim-no-etc.sb" -- /usr/bin/env DEVELOPER_DIR=$CLT /usr/bin/git --version
@@ -97,8 +126,15 @@ case_ c-4-git-shim-without-developer-dir-env nonzero "$XL,$GS" -- /usr/bin/git -
 req c-4-git-shim-without-developer-dir-env "xcode-select"
 G=$CLT/usr/bin/git
 sed 's|(literal "/usr/bin/git")||' "$XL" >"$step/io/in/execlist-six.sb"; X6="$step/io/in/execlist-six.sb"   # option 2 is measured in the form it is offered: six coreutils, no /usr/bin/git literal
-for g in "--version" "status --short" "diff --stat" "log --oneline -1" "add -A" "-c user.name=s -c user.email=s@example.invalid -c commit.gpgsign=false commit -q --allow-empty -m x" "rev-parse --short HEAD"; do
+dirty direct
+for g in "--version" "status --short" "diff --stat" "log --oneline -1" "add -A" "$CM -m direct-commit" "rev-parse --short HEAD"; do
   n="c-5-git-direct-$(echo "$g" | tr -c 'a-z\n' '-' | cut -c1-24)"; case_ "$n" 0 "$X6,$GD" -- /bin/sh -c "$G $g"; done
+req c-5-git-direct-status---short " M src/calc.py"
+req c-5-git-direct-status---short "new-direct.txt"
+req c-5-git-direct-diff---stat "src/calc.py"
+case_ c-5-git-direct-log-subject 0 "$X6,$GD" -- /bin/sh -c "$G log -1 --format=%s; $G status --short -- src new-direct.txt"
+req c-5-git-direct-log-subject "direct-commit"
+reqnot c-5-git-direct-log-subject "calc.py"
 case_ c-5-git-direct-without-fragment nonzero "$X6" -- /bin/sh -c "$G --version"
 req c-5-git-direct-without-fragment "Operation not permitted"
 # still refused after the extension
@@ -112,6 +148,15 @@ case_ c-6-python3-on-path 0 "$XL" -- /bin/sh -c 'command -v python3; python3 -c 
 # last: a forced rebuild WITHOUT the apphost workaround (it would otherwise be skipped as up to date); output goes to its own OutDir, so nothing above depends on it
 case_ a-x1-rebuild-without-apphost-workaround nonzero - -- dotnet build --no-restore --no-incremental single/Single.Tests $NA -p:OutDir="$step/repo/x1out/"
 req a-x1-rebuild-without-apphost-workaround "CreateAppHost"
+# can the app host be switched off instead? (`dotnet <assembly>.dll` does not use it, a-x4)
+case_ a-x11-rebuild-use-apphost-false nonzero - -- dotnet build --no-restore --no-incremental single/Single.Tests $NA -p:UseAppHost=false -p:OutDir="$step/repo/x11out/"
+req a-x11-rebuild-use-apphost-false "must build an app host"
+# default parallelism for BUILD (a-x6 is restore only): the solution, then one project with a project reference
+TO=60 case_ a-x9-solution-build-default-parallelism-fails nonzero - -- dotnet build --no-restore --no-incremental multi/Multi.sln $NA $APP
+rc_is a-x9-solution-build-default-parallelism-fails 1
+req a-x9-solution-build-default-parallelism-fails "Build FAILED"
+req a-x9-solution-build-default-parallelism-fails "0 Error(s)"
+TO=60 case_ a-x10-project-with-reference-build-default-parallelism 0 - -- dotnet build --no-restore --no-incremental multi/Lib.Tests $NA $APP
 echo "pass=$pass fail=$fail" | tee -a "$out/summary.txt"
 echo "env: macOS $(sw_vers -productVersion) $(uname -m), dotnet $(dotnet --version), xunit.v3 $(grep -o 'xunit.v3" Version="[0-9.]*' "$here/fixtures/single/Single.Tests/Single.Tests.csproj" | grep -o '[0-9.]*$'), Microsoft.Testing.Platform $(/bin/ls "$step/io/in/cache/nuget/microsoft.testing.platform" | tail -1), CLT git: $("$CLT/usr/bin/git" --version)" | tee -a "$out/summary.txt"
 exit $((fail>0))
