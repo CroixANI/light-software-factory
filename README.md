@@ -7,9 +7,9 @@ It is built with .NET, React and SQLite, runs on the owner's Mac, and v1 stops b
 
 ## Status
 
-- **Design: complete and reviewed.** Requirements are confirmed (decisions D-01…D-74; accepted since: D-75, D-76, D-78, D-79, D-81…D-85; still proposed: D-77, D-80); architecture v1 is at revision 4.3. Revision 4.1
-  went through three review rounds, an independent simplification review and a consistency check; revisions 4.2 and 4.3
-  apply decisions accepted after it.
+- **Design: complete and reviewed.** Requirements are confirmed (decisions D-01…D-74; accepted since: D-75, D-76, D-78, D-79, D-81…D-85; still proposed: D-77, D-80); architecture v1 is at revision 4.3. The design went
+  through three review rounds, an independent simplification review and a consistency check, ending in revision 4.1;
+  revisions 4.2 and 4.3 apply decisions accepted after that.
 - **Next: the implementation spike** ([plan](docs/spike/plan.md)) to settle the open questions about running provider CLIs
   inside the macOS sandbox.
 - **No code yet.**
