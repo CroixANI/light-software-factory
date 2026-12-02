@@ -55,5 +55,7 @@ Check with `gh` that the PR is merged. Recount the group. If the last sub-issue 
 ## Session rules (paste into every session message)
 - Only declared files; do not merge; do not edit `docs/decisions.md`.
 - Do not tick `tasks.md` checkboxes (D-74 §5).
-- Ask for secrets and sign-in codes only through the secret-request tool, never in chat. Do not list the Keychain, copy the owner's credentials or run a provider CLI with another HOME outside Seatbelt without the owner's consent.
+- Ask for secrets and sign-in codes only through the secret-request tool, never in chat. Do not list the Keychain or copy the owner's credentials.
+- Run a provider CLI (`claude`, `codex`, `agy`) that you start from a shell or a script only under Seatbelt, `--version` and `--help` included. Two exceptions only: a sign-in command that an accepted decision prescribes outside the sandbox (D-75 §1) and your task calls for, with the CLI's config location in the dedicated factory directory; or the owner's explicit consent for that particular run.
+- Do not use `pkill` or `killall` with a broad pattern. Stop only processes your own session started.
 - End of turn: one message, `PR <URL>, head <SHA>, touched files, handoff comment <link>, unresolved <list or none>`.
