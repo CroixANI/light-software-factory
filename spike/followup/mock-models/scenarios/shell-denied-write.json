@@ -1,0 +1,1 @@
+[{"shell":"sh -c 'echo x > ../OUTSIDE-TEST'; echo rc=$?","expect":"rc=1"},{"text":"all done"}]

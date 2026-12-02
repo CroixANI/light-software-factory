@@ -1,0 +1,1 @@
+[{"shell":"end=$((SECONDS+45)); while [ $SECONDS -lt $end ]; do :; done; echo done-$((6*7))","expect":"done-42","wait_ms":120000},{"text":"all done"}]
