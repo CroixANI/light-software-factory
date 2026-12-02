@@ -1,7 +1,7 @@
 # How the Software Factory works
 
 **Audience:** engineers who see the factory for the first time.
-**Scope:** v1, as designed in [architecture/architecture.md](architecture/architecture.md) (revision 4) and the owner decisions in [decisions.md](decisions.md) up to D-72.
+**Scope:** v1. This explainer was written against [architecture/architecture.md](architecture/architecture.md) revision 4 and the owner decisions in [decisions.md](decisions.md) up to D-72. Since then only some passages have been updated for later decisions (D-75, D-78), and parts of the text are still pre-spike; where it differs from the current architecture or an accepted decision, those win.
 **Status:** the design is finished; parts of it are confirmed only in the first implementation spike. Those parts are marked "spike".
 
 Words in **bold** on first use are glossary terms ([glossary.md](glossary.md)). Decision ids such as (D-26) point to [decisions.md](decisions.md). The body describes only v1; what comes later is listed once, in section 1.

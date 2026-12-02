@@ -204,7 +204,7 @@ D-10 asks for distinct agent profiles (provider, model, effort), a critic never 
 
 ## 9. For the owner
 
-**Status note (2026-11-30, added when architecture revision 4.3 applied them):** D-75, D-76, D-78, D-79 and D-81 were accepted by the owner on 2026-11-23; D-77 is still proposed. Of the items below, D-78 answers (a); D-79 answers (d); D-81 answers (e) (§1) and (h)(1), (h)(2) (§2, §3); D-75 §1–2 settles how the credential is signed in and delivered (item 1); both points of (b), the dummy refresh token and an immutable copy under `home/`, stay open under D-75. The text below is the spike's and is not changed.
+**Status note (2026-11-30, added when architecture revision 4.3 applied them):** D-75, D-76, D-78, D-79 and D-81 were accepted by the owner on 2026-11-23; D-77 is still proposed. Of the items below, D-78 answers (a); D-79 answers (d); D-81 answers (e) (§1) and (h)(1), (h)(2) (§2, §3); D-75 §1 settles how the credential is signed in and §2 how it is delivered to a Step (item 1), but §2 is accepted provisionally and may be replaced after the follow-up change `spike-followups-sandbox-auth`; both points of (b), the dummy refresh token and an immutable copy under `home/`, stay open under D-75. The text below is the spike's and is not changed.
 
 ### Settled with the owner in the `decide` session (D-75, D-76, D-77: status **proposed**, in [PR #39](https://github.com/CroixANI/light-software-factory/pull/39), not yet accepted by the owner's merge; as of the spike. D-75 and D-76 have since been accepted, see the status note above)
 
