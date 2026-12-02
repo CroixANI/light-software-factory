@@ -18,6 +18,8 @@ for cli in claude codex; do
   run "$cli/builder+shell/echo" $cli "$sc/shell-echo.json" 60 "${shsb[@]}"
   run "$cli/builder+shell/id" $cli "$sc/shell-id.json" 60 "${shsb[@]}"
   run "$cli/builder+shell/denied-write" $cli "$sc/shell-denied-write.json" 60 "${shsb[@]}"
+  slowsb=(); [ "$cli" = codex ] && slowsb=(--extra-sb "$here/profiles/codex-zsh.sb")
+  run "$cli/builder$([ "$cli" = codex ] && echo +zsh)/slow-45s" $cli "$sc/shell-slow.json" 150 ${slowsb[@]+"${slowsb[@]}"}
   echo "## $cli: text turn, error statuses, broken stream, hang (builder profile)"
   run "$cli/text" $cli "$sc/text-only.json" 60
   run "$cli/once-429(retry then ok)" $cli "$sc/once-429.json" 90

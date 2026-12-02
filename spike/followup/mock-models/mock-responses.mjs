@@ -15,11 +15,22 @@ function toolNames(json) {
   walk(json?.tools); (json?.input || []).filter((i) => i.type === 'additional_tools').forEach((i) => walk(i.tools));
   return out;
 }
-function shellCall(names, command) {
-  if (names.includes('exec')) return { kind: 'custom', name: 'exec', input: `text(JSON.stringify(await tools.exec_command({ cmd: ${JSON.stringify(command)}, yield_time_ms: 8000 })));` };
-  if (names.includes('shell_command')) return { name: 'shell_command', args: { command, login: false, timeout_ms: 20000 } };
-  if (names.includes('exec_command')) return { name: 'exec_command', args: { cmd: command, yield_time_ms: 5000 } };
-  return { name: 'shell', args: { command: ['bash', '-c', command], timeout_ms: 20000 } };
+// `exec_command` yields after at most 30 s (the range in its own description) and hands back a `session_id` while the command is still running,
+// so the script polls with an empty `write_stdin` until the command ends or `wait_ms` is over. The pragma keeps the outer `exec` cell from yielding first.
+function codeModeScript(command, waitMs) {
+  const step = Math.min(30000, waitMs);
+  return [`// @exec: {"yield_time_ms": ${waitMs + 15000}}`,
+    `const end = Date.now() + ${waitMs};`,
+    `let r = await tools.exec_command({ cmd: ${JSON.stringify(command)}, yield_time_ms: ${step} });`,
+    `let output = r.output;`,
+    `while (r.session_id !== undefined && Date.now() < end) { r = await tools.write_stdin({ session_id: r.session_id, chars: "", yield_time_ms: ${step} }); output += r.output; }`,
+    `text(JSON.stringify({ ...r, output }));`].join('\n');
+}
+function shellCall(names, command, waitMs) {
+  if (names.includes('exec')) return { kind: 'custom', name: 'exec', input: codeModeScript(command, waitMs) };
+  if (names.includes('shell_command')) return { name: 'shell_command', args: { command, login: false, timeout_ms: waitMs } };
+  if (names.includes('exec_command')) return { name: 'exec_command', args: { cmd: command, yield_time_ms: Math.min(30000, waitMs) } };   // no polling in this untested branch
+  return { name: 'shell', args: { command: ['bash', '-c', command], timeout_ms: waitMs } };
 }
 
 function reply(res, t, names) {
@@ -34,7 +45,7 @@ function reply(res, t, names) {
   res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', 'x-request-id': 'req_mock' });
   sse(res, { type: 'response.created', response: { id, object: 'response', status: 'in_progress' } });
   if (t.truncated) { sse(res, { type: 'response.output_text.delta', item_id: 'msg_mock', output_index: 0, content_index: 0, delta: 'partial answer ' }); return res.end(); }   // stream closes before response.completed
-  const call = t.shell !== undefined ? shellCall(names, t.shell) : t.call;
+  const call = t.shell !== undefined ? shellCall(names, t.shell, t.wait_ms || 120000) : t.call;
   const item = call && call.kind === 'custom'
     ? { type: 'custom_tool_call', id: `ctc_mock${seq}`, call_id: `call_mock${seq}`, name: call.name, input: call.input }
     : call

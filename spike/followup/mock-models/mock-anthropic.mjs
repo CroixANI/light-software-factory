@@ -8,7 +8,7 @@ let toolSeq = 0;
 
 function blocksOf(t) {   // the content blocks one scripted turn produces
   if (t.truncated) return [{ type: 'text', text: 'partial answer ' }];
-  const call = t.shell !== undefined ? { name: 'Bash', args: { command: t.shell, description: 'mock command' } } : t.call;
+  const call = t.shell !== undefined ? { name: 'Bash', args: { command: t.shell, description: 'mock command', ...(t.wait_ms ? { timeout: t.wait_ms } : {}) } } : t.call;
   if (call) return [{ type: 'tool_use', id: `toolu_mock${++toolSeq}`, name: call.name, input: call.args || {} }];
   return [{ type: 'text', text: t.text }];
 }

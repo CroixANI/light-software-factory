@@ -18,11 +18,13 @@ A JSON array, one turn per **main** model request, in order; afterwards every re
 ```
 {"text":"hello"}                                 a text turn
 {"shell":"echo $((6*7))","expect":"42"}          a call of the CLI's own shell tool (claude: Bash; codex: exec/shell_command/exec_command/shell, picked from the request's tool list)
+{"shell":"..","wait_ms":300000}                  how long the call may run before the CLI hands back a partial result (claude: Bash `timeout`, max 600000, unset = 120000; codex: unset = 120000, polled)
 {"call":{"name":"Bash","args":{"command":"id"}}} a raw tool call
 {"status":429,"retry_after":1}                   an HTTP error with the API's own error body
 {"truncated":true} | {"hang":true}               a stream that stops without its finish event | a request that is never answered
 optional "delay_ms":N on any turn
 ```
+For slow commands also give `run-mock.sh --timeout` a value above `wait_ms` (its default is 60 s). claude's Bash tool itself refused a command starting with `sleep 140;`.
 `expect` is checked against the **tool-result text of the next request only** (not the echoed command, which sits in the history too); only the boolean `expect_ok` is logged.
 
 ## Log (stdout of the mock)
@@ -36,4 +38,4 @@ spike/followup/mock-models/run-mock.sh --cli claude --scenario spike/followup/mo
 spike/followup/mock-models/run-mock.sh --cli codex  --scenario spike/followup/mock-models/scenarios/shell-echo.json --extra-sb spike/codex/shell.sb   # codex: see the findings
 spike/followup/mock-models/run-matrix.sh <private-dump-dir>        # needs the CLIs on PATH; writes nothing into the repository
 ```
-Credentials are dummies: claude gets a fake token on fd 3 (a pipe) as in `spike/claude/run-claude.sh`; codex gets `make-dummy-auth.py` output as `CODEX_HOME/auth.json`. The mocks accept anything.
+Credentials are dummies: claude gets a placeholder without a token shape on fd 3 (a pipe) as in `spike/claude/run-claude.sh`; codex gets `make-dummy-auth.py` output as `CODEX_HOME/auth.json`. The mocks accept anything.

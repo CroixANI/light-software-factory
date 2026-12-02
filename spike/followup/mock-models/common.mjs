@@ -2,6 +2,8 @@
 // Scenario file = JSON array of turns, one per MAIN model request, in order; after the last turn every request gets a plain text "mock-done".
 //   {"text":"..."}                          a text turn
 //   {"shell":"echo hi"}                     a tool call that runs this command in the CLI's own shell tool (claude: Bash; codex: the tool the request offers, `exec` in 0.171.0)
+//   {"shell":"..","wait_ms":300000}         how long the shell call may run before the CLI gets a partial result (claude: the Bash `timeout`, unset = the CLI's default;
+//                                           codex: default 120000, polled in steps of 30 s). run-mock.sh --timeout must be larger.
 //   {"shell":"id","expect":"uid="}          same, and the tool-result text in the NEXT request is checked for this substring; only a boolean goes to the log (`expect_ok`), never the text.
 //                                           (The echoed command is not searched: it is part of the history, so a command whose output equals its text proves nothing.)
 //   {"call":{"name":"..","args":{..}}}      a raw tool call (name and args exactly as the API shape wants them)
@@ -28,8 +30,8 @@ export function dumpBody(n, body) {
   fs.writeFileSync(`${process.env.MOCK_DUMP}/req-${n}.bin`, body, { mode: 0o600 });
 }
 
-// `serve(handler)` wires one request: handler({n, req, body, json, url}) returns {isMain, meta, reply(res)} or null.
-// Main requests consume a scenario turn; side requests (anything the handler marks isMain:false) get the handler's fixed small answer and consume none.
+// makeServer(config, describe): config is parseArgs' result; describe({req, url, json}) is called once per request and returns {isMain, meta, resultText, side(res), reply(res, turn)}.
+// Main requests consume a scenario turn and are answered with reply(); side requests (isMain false) are answered with side() and consume none.
 export function makeServer({ port, spec, fixedStatus, turns }, describe) {
   let n = 0; let main = 0; let pendingExpect = null;
   const server = http.createServer((req, res) => {

@@ -37,7 +37,7 @@ envargs=(); for e in ${envx[@]+"${envx[@]}"}; do envargs+=(--env "$e"); done
 base="http://127.0.0.1:$port"
 case "$cli" in
 claude)   # dummy token on fd 3 (a pipe), the delivery route of the spike; the CLI talks to the mock through ANTHROPIC_BASE_URL (test-only)
-  printf 'sk-ant-oat01-DUMMYDUMMYDUMMYDUMMYDUMMYDUMMYDUMMY' > "$spike/work/$id.tok"; chmod 600 "$spike/work/$id.tok"
+  printf 'dummy-spike-token' > "$spike/work/$id.tok"; chmod 600 "$spike/work/$id.tok"   # deliberately not shaped like a provider token, so no secret scanner can mistake it
   cmd=("$spike/claude/run-claude.sh" --step "$step" --port "$port" --token-file "$spike/work/$id.tok" "${xsb[@]}" --env "ANTHROPIC_BASE_URL=$base" --env CLAUDE_CODE_MAX_RETRIES=1 --env API_TIMEOUT_MS=15000 ${envargs[@]+"${envargs[@]}"}
        -- -p --output-format json --permission-mode bypassPermissions --setting-sources "");;
 codex)    # fabricated auth.json (JWT-shaped dummies) in the Step's CODEX_HOME; the provider base URL points at the mock

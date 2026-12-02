@@ -8,7 +8,7 @@ doc = {'OPENAI_API_KEY': None,
        'tokens': {'id_token': jwt({'iat': now, 'exp': now + 3600 * 24 * 10, 'sub': 'dummy', 'email': 'dummy@example.invalid',
                                    'https://api.openai.com/auth': {'chatgpt_plan_type': 'plus', 'chatgpt_account_id': 'dummy-account'}}),
                   'access_token': jwt({'iat': now, 'exp': now + 3600 * 24 * 10, 'sub': 'dummy'}),
-                  'refresh_token': 'rt_DUMMY_for_spike_not_a_real_token', 'account_id': 'dummy-account'},
+                  'refresh_token': 'dummy-spike-refresh-not-a-token', 'account_id': 'dummy-account'},
        'last_refresh': time.strftime('%Y-%m-%dT%H:%M:%S.000Z', time.gmtime(now))}
 dest = sys.argv[1]
 if os.path.exists(dest): os.unlink(dest)
